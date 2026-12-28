@@ -3,7 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>ছোট কাজ: মাইক্রো জব ডেমো</title>
+<title>MJH zone</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="theme-color" content="#ff5a1f">
 <meta name="claude:search" content="বাংলা মাইক্রো জব অ্যাপের ডেমো। এখানে কাজ পোস্ট করা, প্রমাণ জমা দেওয়া এবং অনুমোদন করা যায়। টাকা কাল্পনিক। Micro job marketplace prototype.">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
@@ -929,17 +933,17 @@ const A=firebase.auth(),D=firebase.firestore();let ready=false,busy=false,was=fa
 const tell=t=>{$('msg').textContent=t;scrollTo(0,0)};
 const why=e=>({'auth/email-already-in-use':'এই ইমেইলে অ্যাকাউন্ট আছে। লগইন করুন।','auth/invalid-credential':'ইমেইল বা পাসওয়ার্ড ভুল।','auth/invalid-email':'ইমেইল সঠিক নয়।','auth/weak-password':'আরও শক্ত পাসওয়ার্ড দিন।','auth/network-request-failed':'ইন্টারনেট সংযোগ দেখুন।','auth/operation-not-allowed':'Firebase-এ Email/Password চালু করা হয়নি।','permission-denied':'অনুমতি নেই। Firestore Rules দেখুন বা অন্য ইউজারনেম দিন।'}[e.code]||'সমস্যা: '+(e.code||e.message));
 Object.keys(s.users).forEach(u=>{if(s.users[u].demo||!s.users[u].uid)delete s.users[u]});s.posts=(s.posts||[]).filter(p=>!p.demo);s.seeded=true;
-async function load(user){const all=await D.collection('users').limit(500).get();let me=null;
+async function load(user){if(user.reload){await user.reload().catch(()=>{});await user.getIdToken(true).catch(()=>{})}const all=await D.collection('users').limit(500).get();let me=null;
  all.forEach(d=>{const x=d.data();s.users[x.username]={uid:d.id,id:x.id,h:'',email:'',ref:x.ref||'',since:x.since,badge:x.badge||'',type:x.type||'customer',earn:s.users[x.username]?.earn||0,prof:{name:x.name,photo:x.photo||''}};if(d.id===user.uid)me=x.username});
  if(!me)throw{message:'প্রোফাইল পাওয়া যায়নি'};const own=OWN.includes(user.email.toLowerCase());
  s.me=me;s.id=s.users[me].id;s.prof={...s.prof,name:s.users[me].prof.name,photo:s.users[me].prof.photo,email:user.email};s.acc={u:own&&!user.emailVerified?'unverified':user.email,h:''};s.session=true;was=true;tab='হোম';draw();
- if(own&&!user.emailVerified)tell('Owner সুবিধার জন্য ইমেইলে পাঠানো লিংকে চাপুন, তারপর আবার লগইন করুন।')}
+ if(own&&!user.emailVerified)tell('Owner সুবিধার জন্য ইমেইলে পাঠানো লিংকে চাপুন, তারপর আবার লগইন করুন।'),$('msg').append(' ',btn('ভেরিফাই ইমেইল আবার পাঠান',()=>user.sendEmailVerification().then(()=>tell('ইমেইল পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।'),e=>tell(why(e)))))}
 A.onAuthStateChanged(async user=>{ready=true;if(busy)return;if(user){try{await load(user)}catch(e){tell(why(e))}}else{s.session=false;was=false;draw()}});
 const oldAuth=auth;auth=function(v){oldAuth(v);const go_=v.querySelector('.start');if(!entered||!go_||go_.textContent==='কাজ শুরু করুন')return;
  v.querySelectorAll('p').forEach(p=>{if(p.textContent.startsWith('ডেমো:'))p.remove()});
  const f=t=>v.querySelector('input[placeholder^="'+t+'"]'),reg=!!f('পুরো নাম');
  const lk=v.querySelector('.link');if(lk)lk.onclick=()=>{const e=f('ইমেইল').value.trim();if(!e)return tell('আগে ইমেইল লিখুন।');A.sendPasswordResetEmail(e).then(()=>tell('পাসওয়ার্ড বদলানোর লিংক ইমেইলে পাঠানো হয়েছে।'),x=>tell(why(x)))};
- go_.onclick=async()=>{const email=f('ইমেইল').value.trim(),pw=v.querySelector('input[type=password]').value;if(!email||pw.length<6)return tell('ইমেইল ও অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।');
+ go_.onclick=async()=>{const email=f('ইমেইল').value.trim(),pw=f('পাসওয়ার্ড').value;if(!email||pw.length<6)return tell('ইমেইল ও অন্তত ৬ অক্ষরের পাসওয়ার্ড দিন।');
   go_.disabled=true;busy=true;let made=null;
   try{if(!reg){const keep=v.querySelector('.keep input').checked;await A.setPersistence(keep?'local':'session');const c=await A.signInWithEmailAndPassword(email,pw);busy=false;await load(c.user);return}
    const name=f('পুরো নাম').value.trim(),un=f('ইউজারনেম').value.trim().toLowerCase().replace(/^@/,''),ref=f('রেফারকারীর').value.trim().toLowerCase().replace(/^@/,'');

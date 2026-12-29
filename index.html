@@ -273,6 +273,8 @@ html,body{overscroll-behavior-y:contain}
 .red{color:#d3232f}.green{color:#0a8a4a}
 #view .redb{background:#d3232f;color:#fff}#view .greenb{background:#0a8a4a;color:#fff}
 .asu{position:fixed;right:10px;bottom:90px;z-index:30;background:#1b1446;color:#ffd35a;border:2px solid #ffd35a;border-radius:30px;padding:8px 14px}
+body nav{z-index:15}
+.ptr{z-index:40}
 </style>
 </head>
 <body>
@@ -959,15 +961,28 @@ s.session=false;draw()})();
 (()=>{if(!window.firebase)return;const A=firebase.auth(),R=firebase.firestore().doc('config/app');
 const KEYS=['brand','links','icons','notice','rules','about','born','ageOff','tut','rates','fee'];
 const readB=()=>{try{return localStorage.getItem('mj-banner')||''}catch(e){return''}};
-const pack=()=>{const o={};KEYS.forEach(k=>o[k]=s[k]===undefined?null:s[k]);o.banner=readB();return o};
-const sig=o=>JSON.stringify([...KEYS,'banner'].map(k=>o[k]??null),(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+const pack=()=>{const o={};KEYS.forEach(k=>o[k]=s[k]===undefined?null:s[k]);o.banner=readB();o.news=(s.feed||[]).filter(x=>!x.to).slice(0,20).map(x=>({title:x.title,body:x.body,time:x.time}));return o};
+const sig=o=>JSON.stringify([...KEYS,'banner','news'].map(k=>o[k]??null),(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
 const boss=()=>{const u=A.currentUser;return!!u&&u.emailVerified&&OWN.includes((u.email||'').toLowerCase())};
 let got=false,exists=false,last='',timer;
 const push=()=>{if(!got||!boss())return;const o=pack();if(exists&&sig(o)===last)return;clearTimeout(timer);timer=setTimeout(()=>R.set(o).then(()=>{exists=true;last=sig(o);$('msg').textContent='✅ সবার ফোনে পাঠানো হয়েছে।'},e=>{$('msg').textContent=e.code==='permission-denied'?'পাঠানো যায়নি। Firebase-এ নতুন Rules Publish করুন।':'পাঠানো যায়নি: '+(e.code||e.message)}),800)};
 const base=draw;draw=function(){base();push()};
-R.onSnapshot(d=>{got=true;exists=d.exists;if(d.exists){const o=d.data();KEYS.forEach(k=>{if(o[k]===null||o[k]===undefined)delete s[k];else s[k]=o[k]});s.linksSaved=true;try{o.banner?localStorage.setItem('mj-banner',o.banner):localStorage.removeItem('mj-banner')}catch(e){}last=sig(pack())}
+R.onSnapshot(d=>{got=true;exists=d.exists;if(d.exists){const o=d.data();KEYS.forEach(k=>{if(o[k]===null||o[k]===undefined)delete s[k];else s[k]=o[k]});s.linksSaved=true;try{o.banner?localStorage.setItem('mj-banner',o.banner):localStorage.removeItem('mj-banner')}catch(e){}s.feed=s.feed||[];(o.news||[]).forEach(n=>{if(!s.feed.some(x=>x.time===n.time&&x.title===n.title))s.feed.push({...n,read:false})});s.feed=s.feed.sort((a,b)=>b.time-a.time).slice(0,50);last=sig({...pack(),news:o.news||[]})}
  const f=document.activeElement;if(!f||!['INPUT','TEXTAREA','SELECT'].includes(f.tagName))draw()},e=>console.warn(e.code));
 A.onAuthStateChanged(()=>setTimeout(push,2500))})();
+(()=>{if(!window.firebase)return;const A=firebase.auth(),D=firebase.firestore();let off=[],who='';
+const redraw=()=>{const f=document.activeElement;if(!f||!['INPUT','TEXTAREA','SELECT'].includes(f.tagName))draw()};
+const merge=(key,snap,sort)=>{s[key]=s[key]||[];snap.docs.forEach(d=>{if(!s[key].some(x=>x.fid===d.id))s[key].push({c:[],likes:0,...d.data(),fid:d.id})});s[key].sort(sort)};
+const fail=e=>{$('msg').textContent=e.code==='permission-denied'?'চ্যাট বা পোস্ট যায়নি। Firebase-এ নতুন Rules Publish করুন।':'পাঠানো যায়নি: '+(e.code||e.message)};
+const listen=()=>{if(!A.currentUser||!s.session||!s.users[s.me]||s.users[s.me].uid!==A.currentUser.uid||who===s.me)return;off.forEach(f=>f());who=s.me;
+ s.msgs=(s.msgs||[]).filter(m=>m.f===who||m.t===who);
+ off=['f','t'].map(k=>D.collection('msgs').where(k,'==',who).onSnapshot(q=>{merge('msgs',q,(a,b)=>a.time-b.time);redraw()},fail));
+ off.push(D.collection('posts').orderBy('time','desc').limit(50).onSnapshot(q=>{merge('posts',q,(a,b)=>(b.time||0)-(a.time||0));redraw()},fail))};
+const send=(col,x,data)=>{const r=D.collection(col).doc();x.fid=r.id;r.set(data).catch(e=>{delete x.fid;fail(e)})};
+const base=draw;draw=function(){base();if(!A.currentUser){off.forEach(f=>f());off=[];who='';return}listen();if(who!==s.me)return;
+ (s.msgs||[]).forEach(m=>{if(!m.fid&&m.f===who){m.time=m.time||Date.now();send('msgs',m,{f:m.f,t:m.t,x:m.x||'',img:m.img||'',time:m.time})}});
+ (s.posts||[]).forEach(p=>{if(!p.fid&&!p.demo&&p.by===who){p.time=p.time||Date.now();send('posts',p,{by:p.by,t:p.t||'',img:p.img||'',time:p.time})}})};
+draw()})();
 </script>
 </body>
 </html>

@@ -956,6 +956,18 @@ let timer;const base=draw;draw=function(){base();if(!ready)return;if(was&&!s.ses
  const u=A.currentUser,m=s.users[s.me];if(!u||!s.session||!m||m.uid!==u.uid)return;clearTimeout(timer);
  timer=setTimeout(()=>{D.doc('users/'+u.uid).update({name:s.prof.name||s.me,photo:s.prof.photo||''}).catch(e=>tell(why(e)))},1500)};
 s.session=false;draw()})();
+(()=>{if(!window.firebase)return;const A=firebase.auth(),R=firebase.firestore().doc('config/app');
+const KEYS=['brand','links','icons','notice','rules','about','born','ageOff','tut','rates','fee'];
+const readB=()=>{try{return localStorage.getItem('mj-banner')||''}catch(e){return''}};
+const pack=()=>{const o={};KEYS.forEach(k=>o[k]=s[k]===undefined?null:s[k]);o.banner=readB();return o};
+const sig=o=>JSON.stringify([...KEYS,'banner'].map(k=>o[k]??null),(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
+const boss=()=>{const u=A.currentUser;return!!u&&u.emailVerified&&OWN.includes((u.email||'').toLowerCase())};
+let got=false,exists=false,last='',timer;
+const push=()=>{if(!got||!boss())return;const o=pack();if(exists&&sig(o)===last)return;clearTimeout(timer);timer=setTimeout(()=>R.set(o).then(()=>{exists=true;last=sig(o);$('msg').textContent='✅ সবার ফোনে পাঠানো হয়েছে।'},e=>{$('msg').textContent=e.code==='permission-denied'?'পাঠানো যায়নি। Firebase-এ নতুন Rules Publish করুন।':'পাঠানো যায়নি: '+(e.code||e.message)}),800)};
+const base=draw;draw=function(){base();push()};
+R.onSnapshot(d=>{got=true;exists=d.exists;if(d.exists){const o=d.data();KEYS.forEach(k=>{if(o[k]===null||o[k]===undefined)delete s[k];else s[k]=o[k]});s.linksSaved=true;try{o.banner?localStorage.setItem('mj-banner',o.banner):localStorage.removeItem('mj-banner')}catch(e){}last=sig(pack())}
+ const f=document.activeElement;if(!f||!['INPUT','TEXTAREA','SELECT'].includes(f.tagName))draw()},e=>console.warn(e.code));
+A.onAuthStateChanged(()=>setTimeout(push,2500))})();
 </script>
 </body>
 </html>

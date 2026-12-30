@@ -294,6 +294,8 @@ body.chat .bub.me{background:var(--chat)}
 .cbar button{border-radius:50%;width:44px;height:44px;padding:0;flex:none;background:var(--chat);color:#fff;border:0}
 .pick{font-size:1.3rem;cursor:pointer;white-space:nowrap}
 #view .dot{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid #fff}
+.frow.on b::after{content:" 🟢";font-size:.6rem}
+.bub.pre{white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -1011,7 +1013,7 @@ function feed(list){if(!list.length)row('এখনো কোনো পোস্�
  if(p.img){const i=el('img','','jbig');i.src=p.img;i.alt='';d.append(i)}if(id){const f=el('iframe','','vid16');f.src='https://www.youtube.com/embed/'+id+'?playsinline=1';f.allowFullscreen=true;f.loading='lazy';f.title='ভিডিও';d.append(f)}
  const lk=p.lk||[],cm=p.cm||[],on=lk.includes(s.me);cm.forEach(x=>{const q=el('p');q.append(el('b',nm(x.u)+': '),x.t);d.append(q)});const inpc=el('input');inpc.placeholder='মন্তব্য লিখুন';const r=el('div','','prow');
  r.append(btn((on?'❤️ ':'👍 ')+lk.length,()=>{p.lk=on?lk.filter(u=>u!==s.me):[...lk,s.me];doc(p)?.update({lk:p.lk}).catch(fail);draw()}),btn('💬 মন্তব্য',()=>{const x=inpc.value.trim();if(!x){inpc.focus();return}const c={u:s.me,t:x,at:Date.now()};p.cm=[...cm,c];doc(p)?.update({cm:p.cm}).catch(fail);draw()}));d.append(r,inpc);add(d)})}
-EXTRA['সোশ্যাল']=()=>{const m=el('div','','smenu five');[['💬','MJH চ্যাট',()=>go('মেসেঞ্জার')],['🎬','ভিডিও',()=>go('ভিডিও')],['🔔','নোটিশ',bell],['👥','ফ্রেন্ড',()=>openU(s.me)],['🔍','সার্চ',()=>go('সার্চ')]].forEach(([i,n,f])=>{const b=btn('',f);b.append(el('span',i),el('small',n));m.append(b)});add(m);
+EXTRA['সোশ্যাল']=()=>{const m=el('div','','smenu five');[['💬','MJH চ্যাট',()=>go('মেসেঞ্জার')],['🎬','ভিডিও',()=>go('ভিডিও')],['🔔','নোটিশ',bell],['👥','ফ্রেন্ড',()=>go('ফ্রেন্ড')],['🔍','সার্চ',()=>go('সার্চ')]].forEach(([i,n,f])=>{const b=btn('',f);b.append(el('span',i),el('small',n));m.append(b)});add(m);
  const st=el('div','','chips');[s.me,...Object.keys(s.users).filter(u=>u!==s.me).slice(0,15)].forEach(u=>{const b=btn('',()=>openU(u),'story');b.append(av(u,'big'),el('small',u===s.me?'আপনি':nm(u).split(' ')[0]));st.append(b)});add(st);composer();feed(s.posts||[])};
 const oldChat=EXTRA['মেসেঞ্জার'];let count='';
 EXTRA['মেসেঞ্জার']=()=>{const [k,u]=wview.split(':');
@@ -1033,6 +1035,46 @@ let badged=false;const base=draw;draw=function(){base();const chat=s.session&&ta
  const age=v.querySelector('.age');if(age)age.prepend(el('div','🟢 ওয়েবসাইট শুরু: '+born().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),'since'));
  const g=el('div','','pgrid');SH().items.filter(x=>x.ok).slice(0,8).forEach(p=>{const b=btn('',()=>{go('পণ্য');wview='p:'+p.id;draw()},'pcard phit');b.append(pic(p),el('b',p.n),el('strong','৳'+p.m));g.append(b)});v.append(el('h3','🛍️ আমাদের পণ্য'),g)};
 const own=EXTRA['ওনার'];EXTRA['ওনার']=()=>{add(el('b','ঘোরানো জরুরি নোটিশ (খালি রাখলে বন্ধ)'));const t=inp('নোটিশ লিখুন');t.value=s.ticker||'';add(btn('নোটিশ চালু / সংরক্ষণ',()=>{s.ticker=t.value.trim();save('সংরক্ষণ হয়েছে।')},'go wide'));own()};
+draw()})();
+(()=>{const FB=window.firebase,D=FB&&FB.firestore();let P={},off=[],who='',seenReq=null,lastType=0;
+const meU=()=>FB&&FB.auth().currentUser,err=e=>{$('msg').textContent=e.code==='permission-denied'?'নতুন Rules Publish করুন।':'সমস্যা: '+(e.code||e.message)};
+const state=u=>{const p=P[u];if(!p||p.hide||!p.seen)return'';const m=Math.floor((Date.now()-p.seen)/60000);return m<3?'🟢 অনলাইন':m<60?m+' মিনিট আগে ছিলেন':m<1440?Math.floor(m/60)+' ঘণ্টা আগে ছিলেন':Math.floor(m/1440)+' দিন আগে ছিলেন'};
+const typing=u=>P[u]?.typing===s.me&&Date.now()-P[u].tat<6000;
+function paint(){if(tab!=='মেসেঞ্জার')return;const [k,u]=wview.split(':'),h=document.querySelector('.chead .frow small');if(k==='c'&&h)h.textContent=typing(u)?'✍️ টাইপ করছেন…':state(u)||'@'+u;document.querySelectorAll('.frow[data-u]').forEach(e=>e.classList.toggle('on',state(e.dataset.u).startsWith('🟢')))}
+const mine=(x={})=>{const c=meU();if(!c||!who)return;D.doc('presence/'+c.uid).set({u:who,hide:!!s.hide,seen:s.hide?0:Date.now(),note:s.note||'',typing:'',tat:0,...x}).catch(()=>{})};
+function listen(){const c=meU();if(!c||!s.session||s.users[s.me]?.uid!==c.uid||who===s.me)return;who=s.me;off.forEach(f=>f());
+ off=[D.collection('presence').limit(200).onSnapshot(q=>{q.docs.forEach(d=>{const x=d.data();P[x.u]=x});paint()},()=>{}),
+ D.collection('friends').where('u','array-contains',who).onSnapshot(q=>{const f={};q.docs.forEach(d=>{const x=d.data(),k=[...x.u].sort().join('|');f[k]=x.st==='ok'?'ok':x.by;
+   if(x.st==='req'&&x.by!==who&&!(s.feed||[]).some(n=>n.req===k))s.feed=[{to:who,req:k,title:'ফ্রেন্ড রিকোয়েস্ট',body:nm(x.by)+' অনুরোধ পাঠিয়েছেন। MJH প্রোফাইল → ফ্রেন্ড-এ দেখুন।',time:Date.now(),read:false},...(s.feed||[])]});
+  const changed=JSON.stringify(f)!==JSON.stringify(s.friends||{});s.friends=f;if(changed&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))draw()},err)];mine()}
+if(FB)setInterval(()=>{if(!document.hidden&&meU())mine()},120000),setInterval(paint,3000);
+const fdoc=u=>D.doc('friends/'+fk(u));
+friendBtn=function(u){const v=fr()[fk(u)],w=el('span'),act=(t,f,c)=>w.append(btn(t,()=>{Promise.resolve(f()).catch(err)},c));
+ if(v==='ok')act('✔ ফ্রেন্ড (সরান)',()=>fdoc(u).delete());else if(v===s.me)act('অনুরোধ বাতিল',()=>fdoc(u).delete());else if(v){act('✅ একসেপ্ট',()=>fdoc(u).update({st:'ok'}),'go');act('❌ রিজেক্ট',()=>fdoc(u).delete())}else act('➕ ফ্রেন্ড রিকোয়েস্ট',()=>fdoc(u).set({u:[s.me,u],by:s.me,st:'req'}),'go');return w};
+EXTRA['ফ্রেন্ড']=()=>{const all=Object.entries(fr()).filter(([k])=>k.split('|').includes(s.me)),other=k=>k.split('|').find(x=>x!==s.me);
+ add(el('h3','ফ্রেন্ড রিকোয়েস্ট'));const req=all.filter(([,v])=>v!=='ok'&&v!==s.me);if(!req.length)row('নতুন কোনো অনুরোধ নেই।');req.forEach(([k])=>{const u=other(k);if(s.users[u])add(line(u,'@'+u,'u:'+u),friendBtn(u))});
+ add(el('h3','আমার ফ্রেন্ডলিস্ট'));all.filter(([,v])=>v==='ok').forEach(([k])=>{const u=other(k);if(s.users[u]){const b=line(u,'@'+u,'u:'+u);b.onclick=()=>{go('মেসেঞ্জার');wview='u:'+u;draw()};add(b)}})};
+const oldLine=line;line=function(u,sub,to){const b=oldLine(u,sub,to);b.dataset.u=u;return b};
+const chat=EXTRA['মেসেঞ্জার'];EXTRA['মেসেঞ্জার']=()=>{chat();const [k,u]=wview.split(':'),v=$('view');
+ if(k==='c'){const i=v.querySelector('input[placeholder="Message"]');if(i)i.oninput=()=>{if(Date.now()-lastType>3000){lastType=Date.now();mine({typing:u,tat:Date.now()})}};v.querySelector('.cbar button')?.addEventListener('click',()=>{lastType=0;mine()});paint();return}
+ if(k)return;const n=el('input');n.placeholder='আপনার নোট (৬০ অক্ষর)';n.maxLength=60;n.value=s.note||'';
+ const set=el('div','','prow');set.append(btn('নোট দিন',()=>{s.note=n.value.trim();mine();save()},'go'),btn(s.hide?'অনলাইন: লুকানো':'অনলাইন: দেখা যায়',()=>{s.hide=!s.hide;mine();save()}),btn(s.dm==='friends'?'অচেনা: রিকোয়েস্টে':'অচেনা: সরাসরি',()=>{s.dm=s.dm==='friends'?'all':'friends';save()}));
+ v.prepend(n,set,...Object.values(P).filter(p=>p.note&&p.u!==s.me&&s.users[p.u]).map(p=>el('div','💭 '+nm(p.u)+': '+p.note,'job')));
+ if(s.dm==='friends'){const box=el('div');s.ok=s.ok||{};v.querySelectorAll('.frow[data-u]').forEach(r=>{const x=r.dataset.u;if(fr()[fk(x)]==='ok'||s.ok[x]||(s.msgs||[]).some(m=>m.f===s.me&&m.t===x)||!(s.msgs||[]).some(m=>m.f===x&&m.t===s.me))return;box.append(r,btn('একসেপ্ট',()=>{s.ok[x]=true;save()},'go'))});if(box.children.length)v.append(el('h3','মেসেজ রিকোয়েস্ট'),box)}paint()};
+let ai,hist=[],live=false,rec=null,busy=false;
+async function model(){if(!ai){const V='https://www.gstatic.com/firebasejs/12.4.0/',[A,G]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-ai.js')]);const app=A.initializeApp(FB.app().options,'mjhai');ai={G,x:G.getAI(app,{backend:new G.GoogleAIBackend()})}}return ai}
+async function ask(text,img){const {G,x}=await model(),parts=[{text:text||'এই ছবিটি বুঝিয়ে বলো'}];if(img)parts.push({inlineData:{mimeType:'image/jpeg',data:img.split(',')[1]}});let last;
+ for(const name of ['gemini-3.8-flash','gemini-3.1-flash-lite']){try{const m=G.getGenerativeModel(x,{model:name,systemInstruction:'তুমি MJH AI, MJH zone-এর সহকারী। ব্যবহারকারীর ভাষায় পরিষ্কার ও সংক্ষিপ্ত উত্তর দাও।'});const r=await m.generateContent({contents:[...hist,{role:'user',parts}]}),t=r.response.text();hist=[...hist,{role:'user',parts:[{text:text||'[ছবি]'}]},{role:'model',parts:[{text:t}]}].slice(-12);return t}catch(e){last=e}}throw last}
+const chatlog=()=>s.ai||(s.ai=[]);
+async function send(text,img){if(busy||(!text&&!img))return;busy=true;chatlog().push({me:1,t:text||'📷 ছবি'},{t:'…'});draw();let a;
+ try{a=await ask(text,img)}catch(e){a='AI চালু হয়নি। Firebase → AI Services → AI Logic চালু করুন। ('+String(e.message||e).slice(0,140)+')';live=false}
+ chatlog().pop();chatlog().push({t:a});s.ai=chatlog().slice(-30);busy=false;save();setTimeout(()=>scrollTo(0,document.body.scrollHeight),60);if(live)speak(a)}
+function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,''));u.lang=/[\u0980-\u09ff]/.test(t)?'bn-BD':'en-US';u.onend=()=>{if(live)hear()};u.onerror=u.onend;speechSynthesis.speak(u)}
+function hear(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){live=false;$('msg').textContent='এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।';return}rec=new R();rec.lang='bn-BD';let got=false;rec.onresult=e=>{got=true;send(e.results[0][0].transcript)};rec.onend=()=>{if(!got&&live&&tab==='MJH AI')setTimeout(hear,400)};rec.onerror=e=>{if(e.error==='not-allowed'){live=false;draw()}};rec.start()}
+const stop=()=>{live=false;rec?.abort();window.speechSynthesis?.cancel()};
+EXTRA['MJH AI']=()=>{add(btn(live?'⏹️ লাইভ কথা বন্ধ করুন':'🎙️ লাইভ কথা বলুন',()=>{if(live)stop();else{live=true;hear()}draw()},'go wide'));if(!chatlog().length)row('আমি MJH AI','লিখে, বলে বা ছবি দিয়ে প্রশ্ন করুন।');
+ chatlog().forEach(m=>add(el('div',m.t,'bub pre'+(m.me?' me':''))));const ph=photo('ছবি দিয়ে জিজ্ঞেস করুন'),t=el('textarea');t.placeholder='যা জানতে চান লিখুন';add(t,btn('পাঠান ➤',()=>send(t.value.trim(),ph.v),'go wide'),btn('নতুন কথা',()=>{stop();s.ai=[];hist=[];save()}))};
+const base=draw;draw=function(){base();if(tab!=='MJH AI'&&live)stop();if(FB){if(!meU()){off.forEach(f=>f());off=[];who=''}else listen()}};
 draw()})();
 </script>
 </body>

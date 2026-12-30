@@ -1094,7 +1094,7 @@ const keep=()=>{try{localStorage.setItem('mj',JSON.stringify(s))}catch(e){}};
 async function send(text,img){if(busy||(!text&&!img))return;busy=true;halt=false;let c=curChat();if(!c){c={id:''+Date.now(),title:(text||'ছবি').slice(0,40),m:[]};chats().unshift(c);s.aiChats=chats().slice(0,30);cur=c.id}
  hist=c.m.filter(x=>x.t&&!x.err).slice(-12).map(x=>({role:x.me?'user':'model',parts:[{text:x.t}]}));while(hist[0]&&hist[0].role!=='user')hist.shift();
  const a={t:''};c.m.push({me:1,t:text||'📷 ছবি',img:img?1:0},a);render(true);
- try{await ask(text,img,t=>{a.t=t;render()})}catch(e){a.t='AI চালু হয়নি। Firebase → AI Services → AI Logic চালু করুন। ('+String(e.message||e).slice(0,140)+')';a.err=1;live=false}
+ try{await ask(text,img,t=>{a.t=t;render()})}catch(e){a.t='AI উত্তর দিতে পারেনি। কারণ: '+String(e.message||e).slice(0,600);a.err=1;live=false}
  if(!a.t)a.t='(থামানো হয়েছে)';c.m=c.m.slice(-60);busy=false;keep();render();if(live)speak(a.t)}
 function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,''));u.lang=/[\u0980-\u09ff]/.test(t)?'bn-BD':'en-US';u.onend=()=>{if(live)hear()};u.onerror=u.onend;speechSynthesis.speak(u)}
 function hear(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){live=false;alert('এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।');return}rec=new R();rec.lang='bn-BD';let got=false;rec.onresult=e=>{got=true;send(e.results[0][0].transcript)};rec.onend=()=>{if(!got&&live&&tab==='MJH AI')setTimeout(hear,400);else render()};rec.onerror=e=>{if(e.error==='not-allowed'){live=false;render()}};rec.start()}

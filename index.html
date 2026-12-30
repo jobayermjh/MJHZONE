@@ -296,6 +296,28 @@ body.chat .bub.me{background:var(--chat)}
 #view .dot{width:34px;height:34px;border-radius:50%;flex:none;border:2px solid #fff}
 .frow.on b::after{content:" 🟢";font-size:.6rem}
 .bub.pre{white-space:pre-wrap}
+.gbox{position:fixed;left:0;right:0;top:0;height:100dvh;z-index:40;display:flex;flex-direction:column;background:#131314;color:#e3e3e3}
+.gbox[hidden],.gside[hidden]{display:none}
+.gbox button{background:none;border:0;color:inherit;font:inherit;cursor:pointer}
+.gtop{display:flex;justify-content:space-between;align-items:center;padding:10px 14px;font-size:1.2rem}
+.glist{flex:1;overflow-y:auto;padding:8px 14px;overscroll-behavior:contain}
+.gme{margin:12px 0 12px auto;width:fit-content;max-width:85%;background:#282a2c;border-radius:22px 6px 22px 22px;padding:10px 16px}
+.gai{margin:12px 0}
+.gtxt{white-space:pre-wrap;overflow-wrap:anywhere}
+.gtxt pre{background:#1e1f20;border-radius:12px;padding:10px;overflow-x:auto}
+.gbox .gmini{font-size:.8rem;color:#9aa0a6;padding:4px 10px 0 0}
+.ghello h2{font-size:1.9rem;margin:14vh 0 0;background:linear-gradient(90deg,#4f8cff,#b57cff,#ff7a8a);-webkit-background-clip:text;background-clip:text;color:transparent}
+.ghello p{color:#9aa0a6;font-size:1.2rem}
+.gbox .gchip{display:block;background:#1e1f20;border-radius:20px;padding:10px 16px;margin-bottom:8px;text-align:start}
+.gbar{display:flex;align-items:flex-end;gap:4px;margin:6px 10px calc(10px + env(safe-area-inset-bottom,0px));background:#1e1f20;border-radius:28px;padding:6px}
+.gbar textarea{flex:1;min-width:0;margin:0;resize:none;background:none;border:0;outline:0;color:#e3e3e3;font:inherit;padding:8px 4px}
+.gbar button{width:40px;height:40px;padding:0;flex:none}
+.gbox .gsend{border-radius:50%;background:#333537}
+.gside{position:absolute;top:0;bottom:0;left:0;width:82%;max-width:320px;background:#1e1f20;overflow-y:auto;padding:14px;box-shadow:4px 0 24px #0008}
+.gbox .gnew{display:block;padding:12px 4px}
+.grow{display:flex;border-radius:20px}
+.grow.on{background:#004a77}
+.gbox .grow button:first-child{flex:1;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
 </style>
 </head>
 <body>
@@ -960,7 +982,7 @@ async function load(user){if(user.reload){await user.reload().catch(()=>{});awai
  all.forEach(d=>{const x=d.data();s.users[x.username]={uid:d.id,id:x.id,h:'',email:'',ref:x.ref||'',since:x.since,badge:x.badge||'',type:x.type||'customer',earn:s.users[x.username]?.earn||0,prof:{name:x.name,photo:x.photo||''}};if(d.id===user.uid)me=x.username});
  if(!me)throw{message:'প্রোফাইল পাওয়া যায়নি'};const own=OWN.includes(user.email.toLowerCase());
  s.me=me;s.id=s.users[me].id;s.prof={...s.prof,name:s.users[me].prof.name,photo:s.users[me].prof.photo,email:user.email};s.acc={u:own&&!user.emailVerified?'unverified':user.email,h:''};s.session=true;was=true;tab='হোম';try{const at=JSON.parse(sessionStorage.getItem('mjh-at'));sessionStorage.removeItem('mjh-at');if(at){tab=at[0];wview=at[1]}}catch(e){}draw();
- if(own&&!user.emailVerified)tell('Owner সুবিধার জন্য ইমেইলে পাঠানো লিংকে চাপুন, তারপর আবার লগইন করুন।'),$('msg').append(' ',btn('ভেরিফাই ইমেইল আবার পাঠান',()=>user.sendEmailVerification().then(()=>tell('ইমেইল পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।'),e=>tell(why(e)))))}
+ if(own&&!user.emailVerified)tell('Owner সুবিধার জন্য ইমেইলে পাঠানো লিংকে চাপুন, তারপর আবার লগইন করুন।'),$('msg').append(' ',btn('লিংকে চাপ দিয়েছি, যাচাই করুন',async()=>{try{await user.reload();const u=firebase.auth().currentUser;if(!u.emailVerified)return tell('এখনও ভেরিফাই হয়নি। ইমেইলের সর্বশেষ লিংকে চাপুন।');await u.getIdToken(true);location.reload()}catch(e){tell(why(e))}}),btn('ভেরিফাই ইমেইল আবার পাঠান',()=>user.sendEmailVerification().then(()=>tell('ইমেইল পাঠানো হয়েছে। Spam ফোল্ডারও দেখুন।'),e=>tell(why(e)))))}
 A.onAuthStateChanged(async user=>{ready=true;if(busy)return;if(user){try{await load(user)}catch(e){tell(why(e))}}else{s.session=false;was=false;draw()}});
 const oldAuth=auth;auth=function(v){oldAuth(v);const go_=v.querySelector('.start');if(!entered||!go_||go_.textContent==='কাজ শুরু করুন')return;
  v.querySelectorAll('p').forEach(p=>{if(p.textContent.startsWith('ডেমো:'))p.remove()});
@@ -1063,18 +1085,35 @@ const chat=EXTRA['মেসেঞ্জার'];EXTRA['মেসেঞ্জা�
  if(s.dm==='friends'){const box=el('div');s.ok=s.ok||{};v.querySelectorAll('.frow[data-u]').forEach(r=>{const x=r.dataset.u;if(fr()[fk(x)]==='ok'||s.ok[x]||(s.msgs||[]).some(m=>m.f===s.me&&m.t===x)||!(s.msgs||[]).some(m=>m.f===x&&m.t===s.me))return;box.append(r,btn('একসেপ্ট',()=>{s.ok[x]=true;save()},'go'))});if(box.children.length)v.append(el('h3','মেসেজ রিকোয়েস্ট'),box)}paint()};
 let ai,hist=[],live=false,rec=null,busy=false;
 async function model(){if(!ai){const V='https://www.gstatic.com/firebasejs/12.4.0/',[A,G]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-ai.js')]);const app=A.initializeApp(FB.app().options,'mjhai');ai={G,x:G.getAI(app,{backend:new G.GoogleAIBackend()})}}return ai}
-async function ask(text,img){const {G,x}=await model(),parts=[{text:text||'এই ছবিটি বুঝিয়ে বলো'}];if(img)parts.push({inlineData:{mimeType:'image/jpeg',data:img.split(',')[1]}});let last;
- for(const name of ['gemini-3.8-flash','gemini-3.1-flash-lite']){try{const m=G.getGenerativeModel(x,{model:name,systemInstruction:'তুমি MJH AI, MJH zone-এর সহকারী। ব্যবহারকারীর ভাষায় পরিষ্কার ও সংক্ষিপ্ত উত্তর দাও।'});const r=await m.generateContent({contents:[...hist,{role:'user',parts}]}),t=r.response.text();hist=[...hist,{role:'user',parts:[{text:text||'[ছবি]'}]},{role:'model',parts:[{text:t}]}].slice(-12);return t}catch(e){last=e}}throw last}
-const chatlog=()=>s.ai||(s.ai=[]);
-async function send(text,img){if(busy||(!text&&!img))return;busy=true;chatlog().push({me:1,t:text||'📷 ছবি'},{t:'…'});draw();let a;
- try{a=await ask(text,img)}catch(e){a='AI চালু হয়নি। Firebase → AI Services → AI Logic চালু করুন। ('+String(e.message||e).slice(0,140)+')';live=false}
- chatlog().pop();chatlog().push({t:a});s.ai=chatlog().slice(-30);busy=false;save();setTimeout(()=>scrollTo(0,document.body.scrollHeight),60);if(live)speak(a)}
+async function ask(text,img,on){const {G,x}=await model(),parts=[{text:text||'এই ছবিটি বুঝিয়ে বলো'}];if(img)parts.push({inlineData:{mimeType:'image/jpeg',data:img.split(',')[1]}});let last;
+ for(const name of ['gemini-3.8-flash','gemini-3.1-flash-lite']){try{const m=G.getGenerativeModel(x,{model:name,systemInstruction:'তুমি MJH AI, MJH zone-এর সহকারী। ব্যবহারকারীর ভাষায় পরিষ্কার ও সংক্ষিপ্ত উত্তর দাও।'});const r=await m.generateContentStream({contents:[...hist,{role:'user',parts}]});let t='';for await(const c of r.stream){if(halt)break;t+=c.text();on(t)}return t}catch(e){last=e}}throw last}
+let box,els,cur='',pic='',halt=false;
+const chats=()=>{if(!s.aiChats){s.aiChats=s.ai&&s.ai.length?[{id:'old',title:'আগের চ্যাট',m:s.ai}]:[];delete s.ai;cur=s.aiChats[0]?.id||''}return s.aiChats};
+const curChat=()=>chats().find(c=>c.id===cur);
+const keep=()=>{try{localStorage.setItem('mj',JSON.stringify(s))}catch(e){}};
+async function send(text,img){if(busy||(!text&&!img))return;busy=true;halt=false;let c=curChat();if(!c){c={id:''+Date.now(),title:(text||'ছবি').slice(0,40),m:[]};chats().unshift(c);s.aiChats=chats().slice(0,30);cur=c.id}
+ hist=c.m.filter(x=>x.t&&!x.err).slice(-12).map(x=>({role:x.me?'user':'model',parts:[{text:x.t}]}));while(hist[0]&&hist[0].role!=='user')hist.shift();
+ const a={t:''};c.m.push({me:1,t:text||'📷 ছবি',img:img?1:0},a);render(true);
+ try{await ask(text,img,t=>{a.t=t;render()})}catch(e){a.t='AI চালু হয়নি। Firebase → AI Services → AI Logic চালু করুন। ('+String(e.message||e).slice(0,140)+')';a.err=1;live=false}
+ if(!a.t)a.t='(থামানো হয়েছে)';c.m=c.m.slice(-60);busy=false;keep();render();if(live)speak(a.t)}
 function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,''));u.lang=/[\u0980-\u09ff]/.test(t)?'bn-BD':'en-US';u.onend=()=>{if(live)hear()};u.onerror=u.onend;speechSynthesis.speak(u)}
-function hear(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){live=false;$('msg').textContent='এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।';return}rec=new R();rec.lang='bn-BD';let got=false;rec.onresult=e=>{got=true;send(e.results[0][0].transcript)};rec.onend=()=>{if(!got&&live&&tab==='MJH AI')setTimeout(hear,400)};rec.onerror=e=>{if(e.error==='not-allowed'){live=false;draw()}};rec.start()}
+function hear(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){live=false;alert('এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।');return}rec=new R();rec.lang='bn-BD';let got=false;rec.onresult=e=>{got=true;send(e.results[0][0].transcript)};rec.onend=()=>{if(!got&&live&&tab==='MJH AI')setTimeout(hear,400);else render()};rec.onerror=e=>{if(e.error==='not-allowed'){live=false;render()}};rec.start()}
 const stop=()=>{live=false;rec?.abort();window.speechSynthesis?.cancel()};
-EXTRA['MJH AI']=()=>{add(btn(live?'⏹️ লাইভ কথা বন্ধ করুন':'🎙️ লাইভ কথা বলুন',()=>{if(live)stop();else{live=true;hear()}draw()},'go wide'));if(!chatlog().length)row('আমি MJH AI','লিখে, বলে বা ছবি দিয়ে প্রশ্ন করুন।');
- chatlog().forEach(m=>add(el('div',m.t,'bub pre'+(m.me?' me':''))));const ph=photo('ছবি দিয়ে জিজ্ঞেস করুন'),t=el('textarea');t.placeholder='যা জানতে চান লিখুন';add(t,btn('পাঠান ➤',()=>send(t.value.trim(),ph.v),'go wide'),btn('নতুন কথা',()=>{stop();s.ai=[];hist=[];save()}))};
-const base=draw;draw=function(){base();if(tab!=='MJH AI'&&live)stop();if(FB){if(!meU()){off.forEach(f=>f());off=[];who=''}else listen()}};
+const rich=t=>{const d=el('div','','gtxt');t.split(/(```[\s\S]*?```|\*\*[^*\n]+\*\*)/).forEach(p=>{if(p.startsWith('```'))d.append(el('pre',p.replace(/^```\w*\n?|```$/g,'')));else if(/^\*\*.+\*\*$/.test(p))d.append(el('b',p.slice(2,-2)));else d.append(p)});return d};
+function render(end){if(!box)return;const L=els.list,near=L.scrollHeight-L.scrollTop-L.clientHeight<120,m=curChat()?.m||[];L.replaceChildren();
+ if(!m.length){const w=el('div','','ghello');w.append(el('h2','হ্যালো, '+((s.prof||{}).name||s.me||'')),el('p','আজ কীভাবে সাহায্য করতে পারি?'));['একটা ব্যবসার আইডিয়া দাও','ইংরেজিতে একটা মেসেজ লিখে দাও','আজ কী রান্না করব?'].forEach(q=>w.append(btn(q,()=>send(q),'gchip')));L.append(w)}
+ m.forEach((x,i)=>{const d=el('div','',x.me?'gme':'gai');d.append(x.t?rich(x.t):el('div','✦ ভাবছি…','gtxt'));if(!x.me&&x.t&&!(busy&&i===m.length-1))d.append(btn('⧉ কপি',()=>navigator.clipboard?.writeText(x.t),'gmini'),btn('🔊 শুনুন',()=>speak(x.t),'gmini'));L.append(d)});
+ els.send.textContent=busy?'■':'➤';els.mic.textContent=live?'⏹️':'🎙️';els.pic.textContent=pic?'✅':'＋';if(end||near)L.scrollTop=L.scrollHeight}
+function side(){const p=els.side;p.replaceChildren(btn('✎ নতুন চ্যাট',()=>{stop();cur='';p.hidden=true;render()},'gnew'),el('small','সাম্প্রতিক'));chats().forEach(c=>{const r=el('div','','grow'+(c.id===cur?' on':''));r.append(btn(c.title,()=>{cur=c.id;p.hidden=true;render(true)}),btn('✏️',()=>{const n=prompt('নাম বদলান',c.title);if(n&&n.trim()){c.title=n.trim().slice(0,40);keep();side()}}),btn('🗑️',()=>{if(!confirm('এই চ্যাট মুছবেন?'))return;s.aiChats=chats().filter(x=>x!==c);if(cur===c.id)cur='';keep();side();render()}));p.append(r)});p.append(btn('✕ বন্ধ করুন',()=>p.hidden=true,'gnew'))}
+function build(){box=el('div','','gbox');const top=el('div','','gtop'),list=el('div','','glist'),bar=el('div','','gbar'),pan=el('div','','gside'),t=el('textarea'),f=el('input');pan.hidden=true;t.rows=1;t.placeholder='MJH AI-কে জিজ্ঞেস করুন';f.type='file';f.accept='image/*';f.hidden=true;
+ f.onchange=()=>{const file=f.files[0];if(!file)return;const u=URL.createObjectURL(file),m=new Image();m.onload=()=>{const c=el('canvas'),r=Math.min(1,640/m.width,640/m.height);c.width=m.width*r;c.height=m.height*r;c.getContext('2d').drawImage(m,0,0,c.width,c.height);pic=c.toDataURL('image/jpeg',.7);URL.revokeObjectURL(u);f.value='';render()};m.src=u};
+ const grow=()=>{t.style.height='auto';t.style.height=Math.min(t.scrollHeight,120)+'px'};t.oninput=grow;
+ const pb=btn('＋',()=>{if(pic){pic='';render()}else f.click()}),mic=btn('🎙️',()=>{if(live)stop();else{live=true;hear()}render()}),go_=btn('➤',()=>{if(busy){halt=true;return}const v=t.value.trim(),i=pic;if(!v&&!i)return;t.value='';pic='';grow();send(v,i)},'gsend');
+ top.append(btn('☰',()=>{side();pan.hidden=false}),el('b','MJH AI'),btn('✕',()=>{stop();go('হোম')}));bar.append(pb,t,mic,go_,f);box.append(top,list,bar,pan);document.body.append(box);els={list,side:pan,send:go_,mic,pic:pb};
+ const fit=()=>{const v=window.visualViewport;if(v){box.style.height=v.height+'px';box.style.top=v.offsetTop+'px'}};window.visualViewport?.addEventListener('resize',fit);window.visualViewport?.addEventListener('scroll',fit);fit()}
+function view(){const on=tab==='MJH AI'&&!!s.session&&!(s.off||{})[tab];if(on){if(!box){build();render(true)}else if(box.hidden){box.hidden=false;render(true)}}else if(box)box.hidden=true}
+EXTRA['MJH AI']=()=>{};
+const base=draw;draw=function(){base();if(tab!=='MJH AI'&&live)stop();view();if(FB){if(!meU()){off.forEach(f=>f());off=[];who=''}else listen()}};
 draw()})();
 </script>
 </body>

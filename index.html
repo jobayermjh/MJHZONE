@@ -318,6 +318,25 @@ body.chat .bub.me{background:var(--chat)}
 .grow{display:flex;border-radius:20px}
 .grow.on{background:#004a77}
 .gbox .grow button:first-child{flex:1;text-align:start;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.gcv{width:100%;max-width:440px;display:block;margin:8px auto;touch-action:none;border-radius:10px}
+.pview{position:fixed;inset:0;z-index:60;background:#000e;display:flex;flex-direction:column;justify-content:center;align-items:center;gap:10px;padding:14px}
+.pview>img{max-width:100%;max-height:65vh}
+.pbar,.plist{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;max-height:22vh;overflow:auto}
+.compose{position:sticky;top:0;z-index:11;display:flex;gap:10px;align-items:center;width:100%;background:var(--card);border-radius:30px;padding:8px;margin-bottom:10px;border:0;box-shadow:0 3px 10px #0002}
+.cline{display:flex;gap:6px;align-items:center;margin-top:6px}.cline input{flex:1;margin:0;min-width:0}.cline button{flex:none}
+.cmodal,.room{position:fixed;inset:0;z-index:45;background:var(--bg);overflow-y:auto;padding:12px}
+.cmodal img{max-width:100%}.cmodal textarea{width:100%;min-height:140px}
+.ctop{position:sticky;top:0;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--bg);padding:6px 0;z-index:2}
+.fpick{display:inline-block;padding:10px 14px;border-radius:12px;background:var(--card);cursor:pointer;margin:6px 0}
+.callbox{position:fixed;inset:0;z-index:70;background:#0b1220;color:#fff;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;padding:20px}
+.callbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}.callbox video.me{inset:14px 14px auto auto;width:30%;height:auto;border-radius:12px;z-index:1}
+.callbox h3,.callbox p,.callbox .pbar{position:relative;z-index:2;text-shadow:0 1px 4px #000}
+.pbar button.red{background:#dc2626;color:#fff}
+.invite{position:fixed;inset:0;z-index:65;background:#0009;display:flex;align-items:center;justify-content:center;padding:20px}
+.ubadge{display:inline-block;min-width:20px;height:20px;line-height:20px;border-radius:10px;background:#e11d48;color:#fff;font-size:12px;font-weight:700;padding:0 5px;margin-inline-start:6px}
+.tbub{position:fixed;left:12px;bottom:72px;z-index:19;background:var(--card);border-radius:20px;padding:6px 14px;font-size:.9rem;box-shadow:0 2px 8px #0003}
+.adslot{display:block;background:var(--card);border-radius:12px;padding:8px;margin:10px 0;text-align:center;color:inherit;text-decoration:none}.adslot img{max-width:100%;max-height:180px;display:block;margin:auto}.adslot small{display:block;opacity:.6}
+html,body{overscroll-behavior-y:contain}
 </style>
 </head>
 <body>
@@ -327,6 +346,7 @@ body.chat .bub.me{background:var(--chat)}
 <p id="msg" role="status"></p>
 <div id="view"></div>
 <div id="drawer"></div></main>
+<script>window.mjhH={};window.mjhAt=u=>mjhH[u]||u;window.mjhKey=n=>{n=(n||'').trim().toLowerCase().replace(/^@/,'');return Object.keys(mjhH).find(k=>mjhH[k]===n)||n}</script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
@@ -700,7 +720,7 @@ draw=function(){const locked=(tab==='ওনার'||tab==='অ্যাডমি
  if(out){auth(v);return}
  if(locked){v.replaceChildren();ownerGate()}
  else if(tab==='ওনার')add(btn('🛠️ অ্যাপ সেটিংস (লিংক, ব্যানার, নোটিশ)',()=>go('অ্যাডমিন'),'go'),btn('Owner লক করুন',()=>{unlocked=false;go('হোম')}));
- if(tab==='হোম'){v.querySelectorAll('.grid button').forEach(b=>{if(b.lastChild.textContent==='ওনার')b.remove()});const gs=v.querySelectorAll('.box .grid');if(gs.length===3){gs[1].append(...gs[2].children);gs[1].previousSibling.textContent='সব প্রজেক্ট';gs[2].parentNode.remove()}const c=el('div','','job');c.append(el('b',(s.prof||{}).name||s.acc.u),el('p','@'+s.me+' • MJH-'+s.id+' • আয় ৳'+s.worker));v.prepend(c)}
+ if(tab==='হোম'){v.querySelectorAll('.grid button').forEach(b=>{if(b.lastChild.textContent==='ওনার')b.remove()});const gs=v.querySelectorAll('.box .grid');if(gs.length===3){gs[1].append(...gs[2].children);gs[1].previousSibling.textContent='সব প্রজেক্ট';gs[2].parentNode.remove()}const c=el('div','','job');c.append(el('b',(s.prof||{}).name||s.acc.u),el('p','@'+mjhAt(s.me)+' • MJH-'+s.id+' • আয় ৳'+s.worker));v.prepend(c)}
  if(tab==='সেটিংস')add(btn(s.light===false?'☀️ লাইট মোড':'🌙 ডার্ক মোড',()=>{s.light=s.light===false;save()}),btn('❓ সাহায্য কেন্দ্র',()=>go('সাহায্য')));
  $('nav').replaceChildren(...[['🏠','হোম'],['🧭','এক্সপ্লোর'],['＋','তৈরি করুন'],['👤','প্রোফাইল'],['💰','ওয়ালেট']].map(([i,n])=>{const b=btn('',()=>go(n),n===tab?'go':'');b.append(el('span',i),el('small',n));return b}))};
 document.querySelector('header h1').onclick=()=>{if(s.session&&++taps>=5){taps=0;go('ওনার')}};
@@ -771,19 +791,19 @@ const UN=/^[a-z][a-z0-9_]{2,19}$/;
 s.users=s.users||{};
 if(s.acc&&!s.me){let u=s.acc.u.split('@')[0].toLowerCase().replace(/[^a-z0-9_]/g,'');if(!UN.test(u))u='mjh_user';s.me=u;s.users[u]={h:s.acc.h,email:s.acc.u,id:s.id,prof:{...s.prof},ref:'',earn:0}}
 const count=u=>Object.values(s.users).filter(x=>x.ref===u).length;
-function person(u,extra){const x=s.users[u],c=el('div','','person');let pic;if(x.prof.photo){pic=el('img');pic.src=x.prof.photo;pic.alt=''}else pic=el('i','👤');const t=el('div');t.append(el('small',extra||''),el('b',(x.prof.name||u)+MARK(u)),el('small','@'+u+' • MJH-'+x.id));c.append(pic,t,el('span','রেফার: '+count(u)));return c}
+function person(u,extra){const x=s.users[u],c=el('div','','person');let pic;if(x.prof.photo){pic=el('img');pic.src=x.prof.photo;pic.alt=''}else pic=el('i','👤');const t=el('div');t.append(el('small',extra||''),el('b',(x.prof.name||u)+MARK(u)),el('small','@'+mjhAt(u)+' • MJH-'+x.id));c.append(pic,t,el('span','রেফার: '+count(u)));return c}
 function board(){const box=el('div','','board'),win=el('div','','mq'),track=el('div'),top=Object.keys(s.users).filter(u=>count(u)>0).sort((a,b)=>count(b)-count(a)).slice(0,10);
  box.append(el('b','🏆 সেরা ১০ রেফারার তালিকা'),el('p','এই তালিকায় থাকতে বন্ধুদের রেফার করুন।'));
  if(!top.length){box.append(el('div','এখনো কেউ রেফার করেনি। আপনিই হতে পারেন #১!','job'));return box}
  const make=()=>top.map((u,i)=>person(u,'RANK #'+(i+1)));track.append(...make(),...make());track.style.animationDuration=top.length*5+'s';win.append(track);box.append(win);return box}
-const refPage=()=>{const link=location.href.split('#')[0]+'#ref-'+s.me;row('আপনার ইউজারনেম','@'+s.me);row('আপনার রেফার লিংক',link);
+const refPage=()=>{const link=location.href.split('#')[0]+'#ref-'+s.me;row('আপনার ইউজারনেম','@'+mjhAt(s.me));row('আপনার রেফার লিংক',link);
  add(btn('লিংক কপি করুন',()=>navigator.clipboard.writeText(link).then(()=>$('msg').textContent='কপি হয়েছে।',()=>$('msg').textContent='লিংকটি চেপে ধরে কপি করুন।'),'go'));
  row('রেফার কমিশন আয়','৳'+(s.users[s.me].earn||0)+'। রেফার করা সদস্যের কাজ অনুমোদিত হলে '+(s.rate??5)+'% পাবেন। শুধু যোগ দিলে টাকা নেই, জয়েনিং ফিও নেই।');
  if(unlocked){const r=inp('কমিশন % (০-১০)','number');add(btn('কমিশন সংরক্ষণ',()=>{const x=Number(r.value);if(r.value&&x>=0&&x<=10){s.rate=x;save('সংরক্ষণ হয়েছে।')}}))}
  add(el('b','আপনার রেফার করা সদস্য'));Object.keys(s.users).filter(u=>s.users[u].ref===s.me).forEach(u=>add(person(u)));add(board())};
 EXTRA['রেফার']=refPage;EXTRA['লিডারবোর্ড']=()=>add(board());
 EXTRA['সার্চ']=()=>{const q=inp('ইউজারনেম, নাম, কাজ বা ভিডিও খুঁজুন'),out=el('div');add(out);q.oninput=()=>{const k=q.value.trim().toLowerCase().replace(/^@/,'');out.replaceChildren();if(!k)return;
- Object.keys(s.users).filter(u=>(u+' '+(s.users[u].prof.name||'')).toLowerCase().includes(k)).forEach(u=>out.append(person(u)));
+ Object.keys(s.users).filter(u=>(u+' '+mjhAt(u)+' '+(s.users[u].prof.name||'')).toLowerCase().includes(k)).forEach(u=>{const b=line(u,'@'+mjhAt(u),'u:'+u);b.onclick=()=>{go('মেসেঞ্জার');wview='u:'+u;draw()};out.append(b)});
  [...s.jobs.map(j=>'💼 '+j.title),...(s.videos||[]).map(v=>'🎬 '+v.t)].filter(t=>t.toLowerCase().includes(k)).forEach(t=>out.append(el('div',t,'job')))}};
 menu=function(){const shade=el('div','','shade'),a=el('div','','side m2'),close=()=>$('drawer').replaceChildren();shade.onclick=e=>{if(e.target===shade)close()};
  const u=s.users[s.me]||{},h=el('div','','m2h');u.since=u.since||Date.now();h.append(el('b','মেনু'),btn('✕',close));a.append(h,avatar(),el('h3',((s.prof||{}).name||s.me)+(u.verified?' ✔️':'')),el('div','MJH MEMBER','m2badge'));
@@ -888,7 +908,7 @@ let sf='';
 function subsPage(){const chips=el('div','','chips');[['','সব'],['অপেক্ষায়','pending'],['অনুমোদিত','approved'],['বাতিল','rejected']].forEach(([k,n])=>chips.append(btn(n,()=>{sf=k;draw()},sf===k?'go':'')));add(chips);
  const mineJob=x=>s.jobs.find(j=>j.id===x.job)?.by===s.me;
  const list=s.subs.filter(x=>(unlocked||x.by===s.me||mineJob(x))&&(!sf||x.state===sf));if(!list.length){add(el('p','📥 কোন সাবমিশন নেই।','empty'));return}
- list.slice().reverse().forEach(x=>{const c=row(x.title+' — ৳'+x.pay,'@'+x.by+': '+x.proof);if(x.img)c.append(jimg(x,'jbig'));c.append(el('b',{'অপেক্ষায়':'⏳ pending','অনুমোদিত':'✅ approved','বাতিল':'❌ rejected'}[x.state]));if(x.why)c.append(el('p','বাতিলের কারণ: '+x.why));
+ list.slice().reverse().forEach(x=>{const c=row(x.title+' — ৳'+x.pay,'@'+mjhAt(x.by)+': '+x.proof);if(x.img)c.append(jimg(x,'jbig'));c.append(el('b',{'অপেক্ষায়':'⏳ pending','অনুমোদিত':'✅ approved','বাতিল':'❌ rejected'}[x.state]));if(x.why)c.append(el('p','বাতিলের কারণ: '+x.why));
   if(x.state==='অপেক্ষায়'&&(unlocked||mineJob(x))){const why=el('input');why.placeholder='বাতিল করলে কারণ লিখুন';c.append(why,btn('Approve',()=>{x.state='অনুমোদিত';s.worker+=x.pay;note('কাজ অনুমোদিত',x.title);save('অনুমোদিত হয়েছে।')},'go'),btn('Reject',()=>{if(!why.value.trim()){$('msg').textContent='বাতিলের কারণ লিখুন।';scrollTo(0,0);return}x.state='বাতিল';x.why=why.value.trim();const j=s.jobs.find(j=>j.id===x.job);if(j)j.left++;note('কাজ বাতিল',x.title+': '+x.why);save('বাতিল হয়েছে।')}))}})}
 function tutPage(){const u=s.tut||'',m=u.match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/);add(el('b','মাইক্রো জব টিউটোরিয়াল'));
  if(!u)row('টিউটোরিয়াল ভিডিও শীঘ্রই আসছে।');else if(/\.mp4($|\?)/i.test(u)){const v=el('video','','jbig');v.controls=true;v.src=u;add(v)}else if(m&&location.protocol==='https:'&&!/claude/.test(location.hostname)){const f=el('iframe','','short');f.src='https://www.youtube.com/embed/'+m[1]+'?playsinline=1';f.allowFullscreen=true;f.title='টিউটোরিয়াল';add(f)}else{const a=el('a','▶ ভিডিও দেখুন','join');a.href=u;a.target='_blank';a.rel='noopener';add(a)}
@@ -910,7 +930,7 @@ const netOld=EXTRA['রেফার'];EXTRA['রেফার']=()=>{netOld();con
  const money=n=>'৳'+Number(n).toFixed(2),top=el('div','','nhero'),g=el('div','','ngens');top.append(el('small','আমার রেফারাল ড্যাশবোর্ড'),el('div',money(s.users[s.me]?.earn||0),'nbig'),el('small','মোট রেফার ইনকাম • টিম '+gens.flat().length+' জন'));
  gens.forEach((list,l)=>{const d=el('div','','g'+l);d.append(el('small',['১ম','২য়','৩য়'][l]+' প্রজন্ম • '+R[l]+'%'),el('b',list.length+' জন'),el('span',money(list.reduce((a,u)=>a+work(u)*R[l]/100,0))));g.append(d)});top.append(g);
  function node(u,l){const x=s.users[u],sub=l<2?kids(u):[],d=el(sub.length?'details':'div','','nnode g'+l),head=el(sub.length?'summary':'div','','nhead'),pic=x.prof.photo?el('img'):el('i',(x.prof.name||u).charAt(0).toUpperCase()),t=el('div'),m=el('div','','nmoney');if(x.prof.photo){pic.src=x.prof.photo;pic.alt=''}
-  t.append(el('b',(x.prof.name||u)+MARK(u)),el('small','@'+u+' • প্রজন্ম '+(l+1)),el('small',work(u)>0?'🟢 Active':'🔴 Inactive'));m.append(el('small','কাজে আয়'),el('b',money(work(u))),el('small','আমার কমিশন'),el('b',money(work(u)*R[l]/100)));head.append(pic,t,m);d.append(head);
+  t.append(el('b',(x.prof.name||u)+MARK(u)),el('small','@'+mjhAt(u)+' • প্রজন্ম '+(l+1)),el('small',work(u)>0?'🟢 Active':'🔴 Inactive'));m.append(el('small','কাজে আয়'),el('b',money(work(u))),el('small','আমার কমিশন'),el('b',money(work(u)*R[l]/100)));head.append(pic,t,m);d.append(head);
   if(sub.length){head.append(el('span','▾ '+sub.length,'nmore'));d.open=true;sub.forEach(k=>d.append(node(k,l+1)))}return d}
  const tree=el('div');if(!gens[0].length)tree.append(el('div','🌱 এখনো টিমে কেউ নেই। উপরের লিংক শেয়ার করুন।','job'));else gens[0].forEach(u=>tree.append(node(u,0)));
  h.replaceWith(top,el('b','🌳 আমার টিম'),tree,el('p','সদস্যের কাজের আয় তার উপরের তিন প্রজন্ম দেখতে পান।'));stats.remove()};
@@ -919,21 +939,21 @@ const nm=u=>(s.users[u]?.prof?.name||u)+MARK(u),av=(u,c)=>{const p=s.users[u]?.p
 const fk=u=>[s.me,u].sort().join('|'),fr=()=>s.friends||(s.friends={}),blocked=u=>(s.block||{})[s.me+'|'+u]||(s.block||{})[u+'|'+s.me];
 function friendBtn(u){const k=fk(u),v=fr()[k];if(v==='ok')return btn('✔ ফ্রেন্ড',()=>{delete fr()[k];save()});if(v===s.me)return btn('অনুরোধ পাঠানো হয়েছে',()=>{delete fr()[k];save()});return btn(v?'অনুরোধ গ্রহণ':'➕ ফ্রেন্ড করুন',()=>{fr()[k]=v?'ok':s.me;save()},'go')}
 function line(u,sub,to){const b=btn('',vw(to),'frow'),t=el('span');t.append(el('b',nm(u)),el('small',sub));b.append(av(u),t);return b}
-EXTRA['মেসেঞ্জার']=()=>{s.msgs=s.msgs||[];const [k,u]=wview.split(':'),others=Object.keys(s.users).filter(x=>x!==s.me).slice(0,30),call=say('অডিও ও ভিডিও কল সার্ভার যুক্ত হওয়ার পর চালু হবে।');
+EXTRA['মেসেঞ্জার']=()=>{s.msgs=s.msgs||[];const [k,u]=wview.split(':'),others=Object.keys(s.users).filter(x=>x!==s.me).slice(0,30),call=()=>mjhCall(wview.split(':')[1],false),vcall=()=>mjhCall(wview.split(':')[1],true);
  if(!k){const st=el('div','','chips');[s.me,...others].forEach(x=>{const b=btn('',vw((x===s.me?'u:':'c:')+x),'story');b.append(av(x,'big'),el('small',x===s.me?'You':nm(x)));st.append(b)});add(st);if(!others.length)row('এখনো অন্য কোনো সদস্য নেই।','ডেমো দেখতে লগআউট করে আরেকটি অ্যাকাউন্ট খুলুন।');others.forEach(x=>{const last=s.msgs.filter(m=>fk(x)===[m.f,m.t].sort().join('|')).pop();add(line(x,last?(last.f===s.me?'You: ':'')+(last.x||'📷 ছবি'):'কথা শুরু করুন','c:'+x))});return}
  if(!s.users[u])return;
- if(k==='c'){const top=el('div','','chead'),who=btn('',vw('i:'+u),'frow'),t=el('span');t.append(el('b',nm(u)),el('small','@'+u));who.append(av(u),t);top.append(who,btn('📞',call),btn('🎥',call));add(top);
+ if(k==='c'){const top=el('div','','chead'),who=btn('',vw('i:'+u),'frow'),t=el('span');t.append(el('b',nm(u)),el('small','@'+mjhAt(u)));who.append(av(u),t);top.append(who,btn('📞',call),btn('🎥',vcall));add(top);
   s.msgs.filter(m=>fk(u)===[m.f,m.t].sort().join('|')).forEach(m=>{const d=el('div',m.x||'','bub'+(m.f===s.me?' me':''));if(m.img){const i=el('img');i.src=m.img;i.alt='ছবি';d.append(i)}add(d)});
   if(blocked(u)){row('ব্লক করা আছে।');return}const pic=photo('ছবি পাঠান'),i=inp('Message'),send=x=>{if(!x&&!pic.v)return;s.msgs.push({f:s.me,t:u,x,img:pic.v});save()};add(btn('পাঠান ➤',()=>send(i.value.trim()),'go'),btn('👍',()=>send('👍')));return}
- if(k==='i'){const c=el('div','','cinfo');c.append(av(u,'huge'),el('h3',nm(u)));const q=el('div','','smenu');[['📞','Call',call],['🎥','Video',call],['👤','Profile',vw('u:'+u)],['🔔',(s.mute||{})[u]?'Unmute':'Mute',()=>{s.mute={...s.mute,[u]:!(s.mute||{})[u]};save()}]].forEach(([i,n,f])=>{const b=btn('',f);b.append(el('span',i),el('small',n));q.append(b)});add(c,q,btn((s.block||{})[s.me+'|'+u]?'আনব্লক করুন':'⛔ ব্লক করুন',()=>{s.block={...s.block,[s.me+'|'+u]:!(s.block||{})[s.me+'|'+u]};save()},'wide'),btn('⚠️ রিপোর্ট করুন',()=>{s.reports=[...(s.reports||[]),{by:s.me,u}];save('রিপোর্ট জমা হয়েছে।')},'wide'));return}
- const friends=Object.keys(s.users).filter(x=>x!==u&&fr()[[u,x].sort().join('|')]==='ok'),posts=(s.posts||[]).filter(p=>p.by===u),cv=el('div','','cover'),c=el('div','','cinfo');c.append(av(u,'huge'),el('h3',nm(u)),el('p',friends.length+' friends • '+posts.length+' posts'),el('small','@'+u));add(cv,c);
+ if(k==='i'){const c=el('div','','cinfo');c.append(av(u,'huge'),el('h3',nm(u)));const q=el('div','','smenu');[['📞','Call',call],['🎥','Video',vcall],['👤','Profile',vw('u:'+u)],['🔔',(s.mute||{})[u]?'Unmute':'Mute',()=>{s.mute={...s.mute,[u]:!(s.mute||{})[u]};save()}]].forEach(([i,n,f])=>{const b=btn('',f);b.append(el('span',i),el('small',n));q.append(b)});add(c,q,btn((s.block||{})[s.me+'|'+u]?'আনব্লক করুন':'⛔ ব্লক করুন',()=>{s.block={...s.block,[s.me+'|'+u]:!(s.block||{})[s.me+'|'+u]};save()},'wide'),btn('⚠️ রিপোর্ট করুন',()=>{s.reports=[...(s.reports||[]),{by:s.me,u}];save('রিপোর্ট জমা হয়েছে।')},'wide'));return}
+ const friends=Object.keys(s.users).filter(x=>x!==u&&fr()[[u,x].sort().join('|')]==='ok'),posts=(s.posts||[]).filter(p=>p.by===u),cv=el('div','','cover'),c=el('div','','cinfo');c.append(av(u,'huge'),el('h3',nm(u)),el('p',friends.length+' friends • '+posts.length+' posts'),el('small','@'+mjhAt(u)));add(cv,c);
  if(u!==s.me){const r=el('div','','prow');r.append(friendBtn(u),btn('💬 Message',vw('c:'+u),'go'));add(r)}
- add(el('b','Friends'));friends.forEach(x=>add(line(x,'@'+x,'u:'+x)));add(el('b','Posts'));if(!posts.length)row('এখনো কোনো পোস্ট নেই।');posts.forEach(p=>row(nm(u),p.t))};
+ add(el('b','Friends'));friends.forEach(x=>add(line(x,'@'+mjhAt(x),'u:'+x)));add(el('b','Posts'));if(!posts.length)row('এখনো কোনো পোস্ট নেই।');posts.forEach(p=>row(nm(u),p.t))};
 const base10=draw;draw=function(){(s.posts||[]).forEach(p=>p.by=p.by||s.me);base10()};draw();
 openJob=id=>{go('কাজ');wview='j:'+id;draw()};
 const base8=draw;
 draw=function(){base8();};
-const refresh=()=>{if(!/claude/.test(location.hostname)){try{sessionStorage.setItem('mjh-at',JSON.stringify([tab,wview]))}catch(e){}location.reload();return}try{Object.assign(s,JSON.parse(localStorage.getItem('mj'))||{})}catch(e){}draw();$('msg').textContent='রিফ্রেশ হয়েছে।'};
+const refresh=()=>{draw();$('msg').textContent='রিফ্রেশ হয়েছে।'};
 let py=null,dy=0;const ptr=el('div','','ptr');document.body.append(ptr);
 addEventListener('touchstart',e=>{py=scrollY<=0&&!$('drawer').children.length?e.touches[0].clientY:null;dy=0},{passive:true});
 addEventListener('touchmove',e=>{if(py===null)return;dy=e.touches[0].clientY-py;ptr.textContent=dy>110?'⟳ ছেড়ে দিন':'↓ টেনে রিফ্রেশ';ptr.style.display=dy>40?'block':'none'},{passive:true});
@@ -955,8 +975,8 @@ EXTRA['সোশ্যাল']=()=>{s.posts=s.posts||[];const st=el('div','','ch
 EXTRA['ডিজিটাল খাতা']=()=>{s.kh=s.kh||[];const [k,role,u]=wview.split(':'),shop=role==='s';
  const bal=(S,C)=>s.kh.filter(e=>e.shop===S&&e.cust===C&&e.st==='ok').reduce((a,e)=>a+(e.type==='due'?e.a:-e.a),0),money=v=>v<0?'অতিরিক্ত জমা ৳'+(-v):'বাকি ৳'+v;
  if(k!=='k'){const mine=[...new Set(s.kh.filter(e=>e.shop===s.me).map(e=>e.cust))],shops=[...new Set(s.kh.filter(e=>e.cust===s.me).map(e=>e.shop))];
-  const top=el('div','','khero');top.append(el('h2','📒 ডিজিটাল খাতা'),el('div','মোট পাওনা ৳'+mine.reduce((a,c)=>a+Math.max(0,bal(s.me,c)),0)),el('div','মোট দেনা ৳'+shops.reduce((a,x)=>a+Math.max(0,bal(x,s.me)),0)));add(top,el('b','নতুন কাস্টমার'));const q=inp('কাস্টমারের ইউজারনেম');add(btn('খাতা খুলুন',()=>{const n=q.value.trim().toLowerCase().replace(/^@/,'');if(!s.users[n]||n===s.me){$('msg').textContent='সঠিক ইউজারনেম দিন।';return}wview='k:s:'+n;draw()},'go wide'));
-  const list=(title,arr,r)=>{add(el('h3',title));if(!arr.length)row('এখনো কিছু নেই।');arr.forEach(x=>{const v=r==='s'?bal(s.me,x):bal(x,s.me),b=btn('',()=>{wview='k:'+r+':'+x;draw();scrollTo(0,0)},'frow kline'),n=el('span');n.append(el('b',nm(x)),el('small','@'+x));b.append(av(x),n,el('strong',money(v),v>0?'red':'green'));add(b)})};list('আমার কাস্টমার (আমি দোকানদার)',mine,'s');list('আমার দোকান (আমি কাস্টমার)',shops,'c');return}
+  const top=el('div','','khero');top.append(el('h2','📒 ডিজিটাল খাতা'),el('div','মোট পাওনা ৳'+mine.reduce((a,c)=>a+Math.max(0,bal(s.me,c)),0)),el('div','মোট দেনা ৳'+shops.reduce((a,x)=>a+Math.max(0,bal(x,s.me)),0)));add(top,el('b','নতুন কাস্টমার'));const q=inp('কাস্টমারের ইউজারনেম');add(btn('খাতা খুলুন',()=>{const n=mjhKey(q.value);if(!s.users[n]||n===s.me){$('msg').textContent='সঠিক ইউজারনেম দিন।';return}wview='k:s:'+n;draw()},'go wide'));
+  const list=(title,arr,r)=>{add(el('h3',title));if(!arr.length)row('এখনো কিছু নেই।');arr.forEach(x=>{const v=r==='s'?bal(s.me,x):bal(x,s.me),b=btn('',()=>{wview='k:'+r+':'+x;draw();scrollTo(0,0)},'frow kline'),n=el('span');n.append(el('b',nm(x)),el('small','@'+mjhAt(x)));b.append(av(x),n,el('strong',money(v),v>0?'red':'green'));add(b)})};list('আমার কাস্টমার (আমি দোকানদার)',mine,'s');list('আমার দোকান (আমি কাস্টমার)',shops,'c');return}
  const S=shop?s.me:u,C=shop?u:s.me,list=s.kh.filter(e=>e.shop===S&&e.cust===C),sum=t=>list.filter(e=>e.type===t&&e.st==='ok').reduce((a,e)=>a+e.a,0),top=el('div','','khero');
  top.append(el('h2',nm(u)),el('div',money(bal(S,C)),'nbig'),el('div','মোট বাকি ৳'+sum('due')+' • জমা ৳'+sum('pay')+' • ফেরত ৳'+sum('ret')));add(top);
  const a=inp('টাকার পরিমাণ','number'),n=inp(shop?'পণ্য বা বিবরণ':'Transaction ID বা বিবরণ'),m=el('select');['হাতে নগদ','bKash','Nagad'].forEach(x=>m.append(el('option',x)));add(m);
@@ -965,7 +985,7 @@ EXTRA['ডিজিটাল খাতা']=()=>{s.kh=s.kh||[];const [k,role,u]=
  list.forEach(e=>{const c=row({due:'🔴 বাকি',pay:'🟢 জমা',ret:'↩️ ফেরত'}[e.type]+' ৳'+e.a,[e.note,e.method,ago(e.t),{wait:'⏳ অপেক্ষায়',no:'❌ বাতিল',ok:'✅ নিশ্চিত'}[e.st]].filter(Boolean).join(' • '));if(shop&&e.st==='wait')c.append(btn('টাকা পেয়েছি',()=>{e.st='ok';save('বাকি কমানো হয়েছে।')},'go'),btn('পাইনি',()=>{e.st='no';save()}))})};
 EXTRA['ভেরিফাই']=()=>{row('আপনার ব্যাজ: '+(MARK(s.me)||'নেই'),'👑 ওনার • 💎 বিজনেস পার্টনার • 🛡️ কর্মী • ✅ ভেরিফাইড ইউজার');const why=inp('কেন ভেরিফাই চান?');add(btn('ভেরিফাইয়ের আবেদন',()=>{if(!need(why))return;s.vreq={...s.vreq,[s.me]:why.value.trim()};save('আবেদন জমা হয়েছে।')},'go wide'))};
 const ownerOld=EXTRA['ওনার'];EXTRA['ওনার']=()=>{add(btn('👤 সাধারণ ইউজার হিসেবে দেখুন',()=>{asUser=true;unlocked=false;go('হোম')},'go wide'),btn(s.seeded&&Object.values(s.users).some(x=>x.demo)?'🗑️ ডেমো ইউজার মুছুন':'➕ ৫০০ ডেমো ইউজার',()=>{if(Object.values(s.users).some(x=>x.demo))unseed();else{seed();save()}},'wide'));
- add(el('b','অ্যাকাউন্ট ও ভেরিফাই'));const q=inp('ইউজারনেম');const set=(type,badge)=>()=>{const u=q.value.trim().toLowerCase().replace(/^@/,'');if(!s.users[u]){$('msg').textContent='ইউজার পাওয়া যায়নি।';return}Object.assign(s.users[u],{type,badge});delete (s.vreq||{})[u];save('@'+u+' আপডেট হয়েছে।')};
+ add(el('b','অ্যাকাউন্ট ও ভেরিফাই'));const q=inp('ইউজারনেম');const set=(type,badge)=>()=>{const u=q.value.trim().toLowerCase().replace(/^@/,'');if(!s.users[u]){$('msg').textContent='ইউজার পাওয়া যায়নি।';return}Object.assign(s.users[u],{type,badge});delete (s.vreq||{})[u];save('@'+mjhAt(u)+' আপডেট হয়েছে।')};
  const g=el('div','','chips');[['কাস্টমার','customer',''],['এজেন্ট বানান','agent','verified'],['বিজনেস পার্টনার','partner','partner'],['কর্মী','staff','staff'],['ভেরিফাই দিন','customer','verified'],['ওনার','owner','owner']].forEach(([n,t,b])=>g.append(btn(n,set(t,b))));add(g);
  Object.entries(s.vreq||{}).forEach(([u,w])=>row('আবেদন: @'+u,w).append(btn('অনুমোদন',()=>{s.users[u].badge='verified';delete s.vreq[u];save()},'go')));ownerOld()};
 const base11=draw;draw=function(){if(s.session&&s.users[s.me]){if(isOwn())Object.assign(s.users[s.me],{badge:'owner',type:'owner'});if(!s.seeded){seed()}}base11();document.querySelectorAll('.asu').forEach(x=>x.remove());
@@ -1002,7 +1022,7 @@ let timer;const base=draw;draw=function(){base();if(!ready)return;if(was&&!s.ses
  timer=setTimeout(()=>{D.doc('users/'+u.uid).update({name:s.prof.name||s.me,photo:s.prof.photo||''}).catch(e=>tell(why(e)))},1500)};
 s.session=false;draw()})();
 (()=>{if(!window.firebase)return;const A=firebase.auth(),R=firebase.firestore().doc('config/app');
-const KEYS=['brand','links','icons','notice','rules','about','born','ticker','ageOff','tut','rates','fee'];
+const KEYS=['brand','links','icons','notice','rules','about','born','ticker','ageOff','tut','rates','fee','adbox','monrule','live','sched'];
 const readB=()=>{try{return localStorage.getItem('mj-banner')||''}catch(e){return''}};
 const pack=()=>{const o={};KEYS.forEach(k=>o[k]=s[k]===undefined?null:s[k]);o.banner=readB();o.news=(s.feed||[]).filter(x=>!x.to).slice(0,20).map(x=>({title:x.title,body:x.body,time:x.time}));return o};
 const sig=o=>JSON.stringify([...KEYS,'banner','news'].map(k=>o[k]??null),(k,v)=>v&&typeof v==='object'&&!Array.isArray(v)?Object.fromEntries(Object.entries(v).sort()):v);
@@ -1029,19 +1049,18 @@ draw()})();
 (()=>{const FB=window.firebase,yt=u=>((u||'').match(/(?:youtu\.be\/|v=|shorts\/)([\w-]{11})/)||[])[1];
 const openU=u=>{go('মেসেঞ্জার');wview='u:'+u;draw();scrollTo(0,0)};
 const doc=p=>FB&&p.fid?FB.firestore().doc('posts/'+p.fid):null,fail=()=>{$('msg').textContent='সেভ হয়নি। নতুন Rules Publish করুন।'};
-function composer(){const c=el('div','','post'),t=el('textarea');t.placeholder='আপনার মনে কী আছে?';c.append(av(s.me),t);add(c);const l=inp('ভিডিও বা রিলের YouTube লিংক (থাকলে)','url'),ph=photo('ছবি যোগ করুন');
- add(btn('পোস্ট করুন',()=>{const v=l.value.trim();if(v&&!yt(v)){$('msg').textContent='সঠিক YouTube লিংক দিন।';return}if(!t.value.trim()&&!ph.v&&!v)return;s.posts=s.posts||[];s.posts.unshift({by:s.me,t:(t.value.trim()+(v?'\n'+v:'')).trim(),img:ph.v,c:[],likes:0,time:Date.now()});save('পোস্ট হয়েছে।')},'go wide'))}
+function composer(){const b=btn('',()=>mjhCompose(),'compose');b.append(av(s.me),el('span','আপনার মনে কী আছে?'));add(b)}
 function feed(list){if(!list.length)row('এখনো কোনো পোস্ট নেই।');list.slice(0,30).forEach(p=>{const d=el('div','','post'),h=btn('',()=>openU(p.by),'frow'),n=el('span');n.append(el('b',nm(p.by)),el('small',ago(p.time)));h.append(av(p.by),n);const id=yt(p.t);d.append(h,el('p',(p.t||'').replace(/https:\/\/\S*youtu\S*/,''),'pre'));
  if(p.img){const i=el('img','','jbig');i.src=p.img;i.alt='';d.append(i)}if(id){const f=el('iframe','','vid16');f.src='https://www.youtube.com/embed/'+id+'?playsinline=1';f.allowFullscreen=true;f.loading='lazy';f.title='ভিডিও';d.append(f)}
  const lk=p.lk||[],cm=p.cm||[],on=lk.includes(s.me);cm.forEach(x=>{const q=el('p');q.append(el('b',nm(x.u)+': '),x.t);d.append(q)});const inpc=el('input');inpc.placeholder='মন্তব্য লিখুন';const r=el('div','','prow');
- r.append(btn((on?'❤️ ':'👍 ')+lk.length,()=>{p.lk=on?lk.filter(u=>u!==s.me):[...lk,s.me];doc(p)?.update({lk:p.lk}).catch(fail);draw()}),btn('💬 মন্তব্য',()=>{const x=inpc.value.trim();if(!x){inpc.focus();return}const c={u:s.me,t:x,at:Date.now()};p.cm=[...cm,c];doc(p)?.update({cm:p.cm}).catch(fail);draw()}));d.append(r,inpc);add(d)})}
+ r.append(btn((on?'❤️ ':'👍 ')+lk.length,()=>{p.lk=on?lk.filter(u=>u!==s.me):[...lk,s.me];doc(p)?.update({lk:p.lk}).catch(fail);draw()}),btn('💬 '+cm.length,()=>inpc.focus()),btn('↗️ শেয়ার',()=>{s.posts.unshift({by:s.me,t:'🔁 '+nm(p.by)+' এর পোস্ট\n'+(p.t||''),img:p.img||'',likes:0,c:[],time:Date.now()});save('শেয়ার হয়েছে।')}),btn((s.saved||[]).includes(p.fid||p.time)?'🔖 সেভড':'🔖 সেভ',()=>{const k=p.fid||p.time,l=s.saved||[];s.saved=l.includes(k)?l.filter(x=>x!==k):[...l,k];save()}));const post=()=>{const x=inpc.value.trim();if(!x){inpc.focus();return}p.cm=[...(p.cm||[]),{u:s.me,t:x,at:Date.now()}];doc(p)?.update({cm:p.cm}).catch(fail);inpc.blur();draw()},line=el('div','','cline');inpc.onkeydown=e=>{if(e.key==='Enter')post()};line.append(inpc,btn('➤',post,'go'));d.append(r,line);add(d)})}
 EXTRA['সোশ্যাল']=()=>{const m=el('div','','smenu five');[['💬','MJH চ্যাট',()=>go('মেসেঞ্জার')],['🎬','ভিডিও',()=>go('ভিডিও')],['🔔','নোটিশ',bell],['👥','ফ্রেন্ড',()=>go('ফ্রেন্ড')],['🔍','সার্চ',()=>go('সার্চ')]].forEach(([i,n,f])=>{const b=btn('',f);b.append(el('span',i),el('small',n));m.append(b)});add(m);
  const st=el('div','','chips');[s.me,...Object.keys(s.users).filter(u=>u!==s.me).slice(0,15)].forEach(u=>{const b=btn('',()=>openU(u),'story');b.append(av(u,'big'),el('small',u===s.me?'আপনি':nm(u).split(' ')[0]));st.append(b)});add(st);composer();feed(s.posts||[])};
 const oldChat=EXTRA['মেসেঞ্জার'];let count='';
 EXTRA['মেসেঞ্জার']=()=>{const [k,u]=wview.split(':');
- if(k==='u'&&s.users[u]){const friends=Object.keys(s.users).filter(x=>x!==u&&fr()[[u,x].sort().join('|')]==='ok'),mine=(s.posts||[]).filter(p=>p.by===u),c=el('div','','cinfo');c.append(av(u,'huge'),el('h3',nm(u)),el('small','@'+u+' • '+mine.length+' পোস্ট'));add(el('div','','cover'),c);
+ if(k==='u'&&s.users[u]){const friends=Object.keys(s.users).filter(x=>x!==u&&fr()[[u,x].sort().join('|')]==='ok'),mine=(s.posts||[]).filter(p=>p.by===u),c=el('div','','cinfo');c.append(av(u,'huge'),el('h3',nm(u)),el('small','@'+mjhAt(u)+' • '+mine.length+' পোস্ট'));add(el('div','','cover'),c);
   if(u!==s.me){const r=el('div','','prow');r.append(friendBtn(u),btn('💬 মেসেজ',()=>{wview='c:'+u;draw()},'go'));add(r)}else{add(btn('✏️ প্রোফাইল ও ছবি বদলান',()=>go('প্রোফাইল'),'wide'));composer()}
-  if(friends.length){add(el('b','ফ্রেন্ড'));friends.forEach(x=>add(line(x,'@'+x,'u:'+x)))}add(el('b','পোস্ট'));feed(mine);return}
+  if(friends.length){add(el('b','ফ্রেন্ড'));friends.forEach(x=>add(line(x,'@'+mjhAt(x),'u:'+x)))}add(el('b','পোস্ট'));feed(mine);return}
  oldChat();if(k!=='c')return;const v=$('view'),bar=el('div','','cbar'),file=v.querySelector('input[type=file]'),text=v.querySelector('input[placeholder="Message"]');if(!text)return;
  const send=text.nextElementSibling,like=send.nextElementSibling,pick=el('label','🖼️','pick');file.previousElementSibling.remove();file.hidden=true;pick.append(file);send.textContent='➤';bar.append(pick,text,send,like);v.append(bar);
  const tools=el('div','','chips');['#1877f2','#e0366f','#10b981','#7c2d92','#f4641e'].forEach(col=>{const b=btn('',()=>{s.theme=col;s.chatbg='';save()},'dot');b.style.background=col;b.setAttribute('aria-label','থিম');tools.append(b)});
@@ -1052,7 +1071,7 @@ let badged=false;const base=draw;draw=function(){base();const chat=s.session&&ta
  const names={'সোশ্যাল':'MJH প্রোফাইল','মেসেঞ্জার':'MJH চ্যাট'};v.querySelectorAll('.grid button,:scope>b').forEach(e=>{const t=e.lastChild;if(t&&names[t.textContent])t.textContent=names[t.textContent]});
  const me=s.users[s.me];const u=FB&&FB.auth().currentUser;if(!badged&&u&&me&&u.emailVerified&&isOwn()){badged=true;FB.firestore().doc('users/'+u.uid).update({badge:'owner',type:'owner'}).catch(()=>{badged=false})}
  if(tab!=='হোম'||!me)return;
- const old=[...v.querySelectorAll(':scope>.job')].find(e=>e.textContent.includes('@'+s.me));if(old){const c=el('div','','pme'),b=btn('',()=>openU(s.me),'story'),mid=el('div'),earn=el('div','','earn');b.append(av(s.me,'big'));b.setAttribute('aria-label','আমার প্রোফাইল');mid.append(el('b',nm(s.me)),el('small','@'+s.me+' • MJH-'+s.id));earn.append(el('small','আয়'),el('b','৳'+s.worker));c.append(b,mid,earn);old.replaceWith(c)}
+ const old=[...v.querySelectorAll(':scope>.job')].find(e=>e.textContent.includes('@'+mjhAt(s.me)));if(old){const c=el('div','','pme'),b=btn('',()=>openU(s.me),'story'),mid=el('div'),earn=el('div','','earn');b.append(av(s.me,'big'));b.setAttribute('aria-label','আমার প্রোফাইল');mid.append(el('b',nm(s.me)),el('small','@'+mjhAt(s.me)+' • MJH-'+s.id));earn.append(el('small','আয়'),el('b','৳'+s.worker));c.append(b,mid,earn);old.replaceWith(c)}
  if(s.ticker){const t=el('div','','ticker');t.append(el('span','📢 '+s.ticker));v.prepend(t)}
  const age=v.querySelector('.age');if(age)age.prepend(el('div','🟢 ওয়েবসাইট শুরু: '+born().toLocaleDateString('en-GB',{day:'2-digit',month:'short',year:'numeric'}),'since'));
  const g=el('div','','pgrid');SH().items.filter(x=>x.ok).slice(0,8).forEach(p=>{const b=btn('',()=>{go('পণ্য');wview='p:'+p.id;draw()},'pcard phit');b.append(pic(p),el('b',p.n),el('strong','৳'+p.m));g.append(b)});v.append(el('h3','🛍️ আমাদের পণ্য'),g)};
@@ -1061,11 +1080,11 @@ draw()})();
 (()=>{const FB=window.firebase,D=FB&&FB.firestore();let P={},off=[],who='',seenReq=null,lastType=0;
 const meU=()=>FB&&FB.auth().currentUser,err=e=>{$('msg').textContent=e.code==='permission-denied'?'নতুন Rules Publish করুন।':'সমস্যা: '+(e.code||e.message)};
 const state=u=>{const p=P[u];if(!p||p.hide||!p.seen)return'';const m=Math.floor((Date.now()-p.seen)/60000);return m<3?'🟢 অনলাইন':m<60?m+' মিনিট আগে ছিলেন':m<1440?Math.floor(m/60)+' ঘণ্টা আগে ছিলেন':Math.floor(m/1440)+' দিন আগে ছিলেন'};
-const typing=u=>P[u]?.typing===s.me&&Date.now()-P[u].tat<6000;
-function paint(){if(tab!=='মেসেঞ্জার')return;const [k,u]=wview.split(':'),h=document.querySelector('.chead .frow small');if(k==='c'&&h)h.textContent=typing(u)?'✍️ টাইপ করছেন…':state(u)||'@'+u;document.querySelectorAll('.frow[data-u]').forEach(e=>e.classList.toggle('on',state(e.dataset.u).startsWith('🟢')))}
+const typing=u=>P[u]?.typing===s.me&&Date.now()-P[u].at<7000;
+function paint(){if(tab!=='মেসেঞ্জার'||!wview.startsWith('c:'))document.querySelector('.tbub')?.remove();if(tab!=='মেসেঞ্জার')return;const [k,u]=wview.split(':'),h=document.querySelector('.chead .frow small');if(k==='c'){let b=document.querySelector('.tbub');if(typing(u)){if(!b){b=el('div','','tbub');document.body.append(b)}b.textContent='✍️ '+nm(u)+' টাইপ করছেন…'}else b?.remove()}if(k==='c'&&h)h.textContent=typing(u)?'✍️ টাইপ করছেন…':state(u)||'@'+mjhAt(u);document.querySelectorAll('.frow[data-u]').forEach(e=>e.classList.toggle('on',state(e.dataset.u).startsWith('🟢')))}
 const mine=(x={})=>{const c=meU();if(!c||!who)return;D.doc('presence/'+c.uid).set({u:who,hide:!!s.hide,seen:s.hide?0:Date.now(),note:s.note||'',typing:'',tat:0,...x}).catch(()=>{})};
 function listen(){const c=meU();if(!c||!s.session||s.users[s.me]?.uid!==c.uid||who===s.me)return;who=s.me;off.forEach(f=>f());
- off=[D.collection('presence').limit(200).onSnapshot(q=>{q.docs.forEach(d=>{const x=d.data();P[x.u]=x});paint()},()=>{}),
+ off=[D.collection('presence').limit(200).onSnapshot(q=>{q.docs.forEach(d=>{const x=d.data(),o=P[x.u];x.at=o&&o.tat===x.tat?o.at:(Date.now()-x.tat<30000||o?Date.now():0);P[x.u]=x});paint()},()=>{}),
  D.collection('friends').where('u','array-contains',who).onSnapshot(q=>{const f={};q.docs.forEach(d=>{const x=d.data(),k=[...x.u].sort().join('|');f[k]=x.st==='ok'?'ok':x.by;
    if(x.st==='req'&&x.by!==who&&!(s.feed||[]).some(n=>n.req===k))s.feed=[{to:who,req:k,title:'ফ্রেন্ড রিকোয়েস্ট',body:nm(x.by)+' অনুরোধ পাঠিয়েছেন। MJH প্রোফাইল → ফ্রেন্ড-এ দেখুন।',time:Date.now(),read:false},...(s.feed||[])]});
   const changed=JSON.stringify(f)!==JSON.stringify(s.friends||{});s.friends=f;if(changed&&!['INPUT','TEXTAREA'].includes(document.activeElement?.tagName))draw()},err)];mine()}
@@ -1074,11 +1093,11 @@ const fdoc=u=>D.doc('friends/'+fk(u));
 friendBtn=function(u){const v=fr()[fk(u)],w=el('span'),act=(t,f,c)=>w.append(btn(t,()=>{Promise.resolve(f()).catch(err)},c));
  if(v==='ok')act('✔ ফ্রেন্ড (সরান)',()=>fdoc(u).delete());else if(v===s.me)act('অনুরোধ বাতিল',()=>fdoc(u).delete());else if(v){act('✅ একসেপ্ট',()=>fdoc(u).update({st:'ok'}),'go');act('❌ রিজেক্ট',()=>fdoc(u).delete())}else act('➕ ফ্রেন্ড রিকোয়েস্ট',()=>fdoc(u).set({u:[s.me,u],by:s.me,st:'req'}),'go');return w};
 EXTRA['ফ্রেন্ড']=()=>{const all=Object.entries(fr()).filter(([k])=>k.split('|').includes(s.me)),other=k=>k.split('|').find(x=>x!==s.me);
- add(el('h3','ফ্রেন্ড রিকোয়েস্ট'));const req=all.filter(([,v])=>v!=='ok'&&v!==s.me);if(!req.length)row('নতুন কোনো অনুরোধ নেই।');req.forEach(([k])=>{const u=other(k);if(s.users[u])add(line(u,'@'+u,'u:'+u),friendBtn(u))});
- add(el('h3','আমার ফ্রেন্ডলিস্ট'));all.filter(([,v])=>v==='ok').forEach(([k])=>{const u=other(k);if(s.users[u]){const b=line(u,'@'+u,'u:'+u);b.onclick=()=>{go('মেসেঞ্জার');wview='u:'+u;draw()};add(b)}})};
+ add(el('h3','ফ্রেন্ড রিকোয়েস্ট'));const req=all.filter(([,v])=>v!=='ok'&&v!==s.me);if(!req.length)row('নতুন কোনো অনুরোধ নেই।');req.forEach(([k])=>{const u=other(k);if(s.users[u])add(line(u,'@'+mjhAt(u),'u:'+u),friendBtn(u))});
+ add(el('h3','আমার ফ্রেন্ডলিস্ট'));all.filter(([,v])=>v==='ok').forEach(([k])=>{const u=other(k);if(s.users[u]){const b=line(u,'@'+mjhAt(u),'u:'+u);b.onclick=()=>{go('মেসেঞ্জার');wview='u:'+u;draw()};add(b)}})};
 const oldLine=line;line=function(u,sub,to){const b=oldLine(u,sub,to);b.dataset.u=u;return b};
 const chat=EXTRA['মেসেঞ্জার'];EXTRA['মেসেঞ্জার']=()=>{chat();const [k,u]=wview.split(':'),v=$('view');
- if(k==='c'){const i=v.querySelector('input[placeholder="Message"]');if(i)i.oninput=()=>{if(Date.now()-lastType>3000){lastType=Date.now();mine({typing:u,tat:Date.now()})}};v.querySelector('.cbar button')?.addEventListener('click',()=>{lastType=0;mine()});paint();return}
+ if(k==='c'){const i=v.querySelector('input[placeholder="Message"]');if(i)i.oninput=()=>{if(Date.now()-lastType>2000){lastType=Date.now();mine({typing:u,tat:Date.now()})}};v.querySelector('.cbar button')?.addEventListener('click',()=>{lastType=0;mine()});paint();return}
  if(k)return;const n=el('input');n.placeholder='আপনার নোট (৬০ অক্ষর)';n.maxLength=60;n.value=s.note||'';
  const set=el('div','','prow');set.append(btn('নোট দিন',()=>{s.note=n.value.trim();mine();save()},'go'),btn(s.hide?'অনলাইন: লুকানো':'অনলাইন: দেখা যায়',()=>{s.hide=!s.hide;mine();save()}),btn(s.dm==='friends'?'অচেনা: রিকোয়েস্টে':'অচেনা: সরাসরি',()=>{s.dm=s.dm==='friends'?'all':'friends';save()}));
  v.prepend(n,set,...Object.values(P).filter(p=>p.note&&p.u!==s.me&&s.users[p.u]).map(p=>el('div','💭 '+nm(p.u)+': '+p.note,'job')));
@@ -1086,7 +1105,7 @@ const chat=EXTRA['মেসেঞ্জার'];EXTRA['মেসেঞ্জা�
 let ai,hist=[],live=false,rec=null,busy=false;
 async function model(){if(!ai){const V='https://www.gstatic.com/firebasejs/12.4.0/',[A,G]=await Promise.all([import(V+'firebase-app.js'),import(V+'firebase-ai.js')]);const app=A.initializeApp(FB.app().options,'mjhai');ai={G,x:G.getAI(app,{backend:new G.GoogleAIBackend()})}}return ai}
 async function ask(text,img,on){const {G,x}=await model(),parts=[{text:text||'এই ছবিটি বুঝিয়ে বলো'}];if(img)parts.push({inlineData:{mimeType:'image/jpeg',data:img.split(',')[1]}});let last;
- for(const name of ['gemini-3.8-flash','gemini-3.1-flash-lite']){try{const m=G.getGenerativeModel(x,{model:name,systemInstruction:'তুমি MJH AI, MJH zone-এর সহকারী। ব্যবহারকারীর ভাষায় পরিষ্কার ও সংক্ষিপ্ত উত্তর দাও।'});const r=await m.generateContentStream({contents:[...hist,{role:'user',parts}]});let t='';for await(const c of r.stream){if(halt)break;t+=c.text();on(t)}return t}catch(e){last=e}}throw last}
+ for(const name of ['gemini-3.1-flash-lite','gemini-3.8-flash']){try{const m=G.getGenerativeModel(x,{model:name,systemInstruction:'তুমি MJH AI, MJH zone-এর সহকারী। ব্যবহারকারীর ভাষায় পরিষ্কার ও সংক্ষিপ্ত উত্তর দাও।'},{timeout:30000});const r=await m.generateContentStream({contents:[...hist,{role:'user',parts}]});let t='';for await(const c of r.stream){if(halt)break;t+=c.text();on(t)}return t}catch(e){last=e}}throw last}
 let box,els,cur='',pic='',halt=false;
 const chats=()=>{if(!s.aiChats){s.aiChats=s.ai&&s.ai.length?[{id:'old',title:'আগের চ্যাট',m:s.ai}]:[];delete s.ai;cur=s.aiChats[0]?.id||''}return s.aiChats};
 const curChat=()=>chats().find(c=>c.id===cur);
@@ -1094,15 +1113,15 @@ const keep=()=>{try{localStorage.setItem('mj',JSON.stringify(s))}catch(e){}};
 async function send(text,img){if(busy||(!text&&!img))return;busy=true;halt=false;let c=curChat();if(!c){c={id:''+Date.now(),title:(text||'ছবি').slice(0,40),m:[]};chats().unshift(c);s.aiChats=chats().slice(0,30);cur=c.id}
  hist=c.m.filter(x=>x.t&&!x.err).slice(-12).map(x=>({role:x.me?'user':'model',parts:[{text:x.t}]}));while(hist[0]&&hist[0].role!=='user')hist.shift();
  const a={t:''};c.m.push({me:1,t:text||'📷 ছবি',img:img?1:0},a);render(true);
- try{await ask(text,img,t=>{a.t=t;render()})}catch(e){a.t='AI উত্তর দিতে পারেনি। কারণ: '+String(e.message||e).slice(0,600);a.err=1;live=false}
- if(!a.t)a.t='(থামানো হয়েছে)';c.m=c.m.slice(-60);busy=false;keep();render();if(live)speak(a.t)}
+ const t0=Date.now();try{await ask(text,img,t=>{a.t=t;render()})}catch(e){a.t='AI উত্তর দিতে পারেনি। কারণ: '+String(e.message||e).slice(0,600);a.err=1;live=false}
+ if(!a.t)a.t='(থামানো হয়েছে)';a.sec=Math.round((Date.now()-t0)/1000);c.m=c.m.slice(-60);busy=false;keep();render();if(live)speak(a.t)}
 function speak(t){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t.replace(/[*#`_]/g,''));u.lang=/[\u0980-\u09ff]/.test(t)?'bn-BD':'en-US';u.onend=()=>{if(live)hear()};u.onerror=u.onend;speechSynthesis.speak(u)}
 function hear(){const R=window.SpeechRecognition||window.webkitSpeechRecognition;if(!R){live=false;alert('এই ব্রাউজারে ভয়েস চলে না। Chrome ব্যবহার করুন।');return}rec=new R();rec.lang='bn-BD';let got=false;rec.onresult=e=>{got=true;send(e.results[0][0].transcript)};rec.onend=()=>{if(!got&&live&&tab==='MJH AI')setTimeout(hear,400);else render()};rec.onerror=e=>{if(e.error==='not-allowed'){live=false;render()}};rec.start()}
 const stop=()=>{live=false;rec?.abort();window.speechSynthesis?.cancel()};
 const rich=t=>{const d=el('div','','gtxt');t.split(/(```[\s\S]*?```|\*\*[^*\n]+\*\*)/).forEach(p=>{if(p.startsWith('```'))d.append(el('pre',p.replace(/^```\w*\n?|```$/g,'')));else if(/^\*\*.+\*\*$/.test(p))d.append(el('b',p.slice(2,-2)));else d.append(p)});return d};
 function render(end){if(!box)return;const L=els.list,near=L.scrollHeight-L.scrollTop-L.clientHeight<120,m=curChat()?.m||[];L.replaceChildren();
  if(!m.length){const w=el('div','','ghello');w.append(el('h2','হ্যালো, '+((s.prof||{}).name||s.me||'')),el('p','আজ কীভাবে সাহায্য করতে পারি?'));['একটা ব্যবসার আইডিয়া দাও','ইংরেজিতে একটা মেসেজ লিখে দাও','আজ কী রান্না করব?'].forEach(q=>w.append(btn(q,()=>send(q),'gchip')));L.append(w)}
- m.forEach((x,i)=>{const d=el('div','',x.me?'gme':'gai');d.append(x.t?rich(x.t):el('div','✦ ভাবছি…','gtxt'));if(!x.me&&x.t&&!(busy&&i===m.length-1))d.append(btn('⧉ কপি',()=>navigator.clipboard?.writeText(x.t),'gmini'),btn('🔊 শুনুন',()=>speak(x.t),'gmini'));L.append(d)});
+ m.forEach((x,i)=>{const d=el('div','',x.me?'gme':'gai');d.append(x.t?rich(x.t):el('div','✦ ভাবছি…','gtxt'));if(!x.me&&x.t&&!(busy&&i===m.length-1))d.append(btn('⧉ কপি',()=>navigator.clipboard?.writeText(x.t),'gmini'),btn('🔊 শুনুন',()=>speak(x.t),'gmini'));if(x.sec!=null)d.append(el('span','⏱ '+x.sec+' সে.','gmini'));L.append(d)});
  els.send.textContent=busy?'■':'➤';els.mic.textContent=live?'⏹️':'🎙️';els.pic.textContent=pic?'✅':'＋';if(end||near)L.scrollTop=L.scrollHeight}
 function side(){const p=els.side;p.replaceChildren(btn('✎ নতুন চ্যাট',()=>{stop();cur='';p.hidden=true;render()},'gnew'),el('small','সাম্প্রতিক'));chats().forEach(c=>{const r=el('div','','grow'+(c.id===cur?' on':''));r.append(btn(c.title,()=>{cur=c.id;p.hidden=true;render(true)}),btn('✏️',()=>{const n=prompt('নাম বদলান',c.title);if(n&&n.trim()){c.title=n.trim().slice(0,40);keep();side()}}),btn('🗑️',()=>{if(!confirm('এই চ্যাট মুছবেন?'))return;s.aiChats=chats().filter(x=>x!==c);if(cur===c.id)cur='';keep();side();render()}));p.append(r)});p.append(btn('✕ বন্ধ করুন',()=>p.hidden=true,'gnew'))}
 function build(){box=el('div','','gbox');const top=el('div','','gtop'),list=el('div','','glist'),bar=el('div','','gbar'),pan=el('div','','gside'),t=el('textarea'),f=el('input');pan.hidden=true;t.rows=1;t.placeholder='MJH AI-কে জিজ্ঞেস করুন';f.type='file';f.accept='image/*';f.hidden=true;
@@ -1114,6 +1133,242 @@ function build(){box=el('div','','gbox');const top=el('div','','gtop'),list=el('
 function view(){const on=tab==='MJH AI'&&!!s.session&&!(s.off||{})[tab];if(on){if(!box){build();render(true)}else if(box.hidden){box.hidden=false;render(true)}}else if(box)box.hidden=true}
 EXTRA['MJH AI']=()=>{};
 const base=draw;draw=function(){base();if(tab!=='MJH AI'&&live)stop();view();if(FB){if(!meU()){off.forEach(f=>f());off=[];who=''}else listen()}};
+;(()=>{
+const note=m=>{$('msg').textContent=m;scrollTo(0,0)},store=()=>{try{localStorage.setItem('mj',JSON.stringify(s))}catch(e){note('ফোনে জায়গা নেই।')}};
+const field=(box,ph,type)=>{const i=el('input');i.placeholder=ph;if(type)i.type=type;box.append(i);return i};
+/* টালি খাতা */
+let tv='c',tp='';
+const TL=()=>s.tali||(s.tali={cur:1,shops:[{id:1,name:'আমার দোকান',parties:[],stock:[]}]});
+const bal=p=>p.e.reduce((a,e)=>a+(e.kind==='give'?e.a:-e.a),0),tk=v=>'৳'+Math.abs(v).toLocaleString('en-IN'),due=v=>v>0?'পাবো '+tk(v):v<0?'দেবো '+tk(v):'হিসাব সমান';
+const redraw=()=>{store();draw()};
+function qr(text,box){const make=()=>{const d=el('div');d.style.cssText='background:#fff;padding:12px;width:204px;margin:auto';box.append(d);new QRCode(d,{text:unescape(encodeURIComponent(text)),width:180,height:180})};if(window.QRCode)return make();const c=el('script');c.src='https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js';c.onload=make;c.onerror=()=>note('QR আনতে ইন্টারনেট লাগবে।');document.head.append(c)}
+function tali(){const T=TL(),shop=T.shops.find(x=>x.id===T.cur)||T.shops[0],p=shop.parties.find(x=>x.id===tp);
+ if(p){add(btn('← ফিরে যান',()=>{tp='';draw()}));const h=el('div','','khero');h.append(el('h2',p.name),el('div',due(bal(p)),'nbig'),el('div',p.phone||''));add(h);
+  const box=el('div','','job'),a=field(box,'টাকার পরিমাণ','number'),n=field(box,'বিবরণ'),row2=el('div','','prow');add(box);
+  const put=kind=>()=>{const x=Number(a.value);if(!(x>0))return note('সঠিক টাকা দিন।');p.e.unshift({id:Date.now(),a:x,kind,note:n.value.trim(),t:Date.now()});redraw()};
+  row2.append(btn('দিলাম / বাকি',put('give'),'go'),btn('পেলাম / জমা',put('take'),'go'));box.append(row2);
+  const text=()=>shop.name+'\n'+p.name+'\n'+due(bal(p))+'\n'+new Date().toLocaleDateString('bn-BD');
+  add(btn('🔔 তাগাদা পাঠান',()=>{const m=shop.name+' থেকে: '+p.name+', আপনার বাকি '+tk(bal(p))+'। অনুগ্রহ করে পরিশোধ করুন।';if(bal(p)<=0)return note('কোনো বাকি নেই।');if(p.phone)location.href='sms:'+p.phone+'?body='+encodeURIComponent(m);else if(navigator.share)navigator.share({text:m}).catch(()=>{});else navigator.clipboard?.writeText(m).then(()=>note('কপি হয়েছে।'))},'go wide'),btn('▦ QR দেখান',()=>qr(text(),$('view')),'go wide'));
+  p.e.forEach(e=>{const d=el('div','','job');d.append(el('b',(e.kind==='give'?'দিলাম ':'পেলাম ')+tk(e.a)+(e.cancelled?' (বাতিল)':'')),el('small',new Date(e.t).toLocaleString('bn-BD')+' '+(e.note||'')));if(!e.cancelled&&!e.rev)d.append(btn('বাতিল (উল্টো এন্ট্রি)',()=>{if(!confirm('এই এন্ট্রি বাতিল করবেন?'))return;e.cancelled=true;p.e.unshift({id:Date.now(),a:e.a,kind:e.kind==='give'?'take':'give',note:'বাতিল: '+(e.note||''),t:Date.now(),rev:e.id});redraw()}));add(d)});return}
+ const sel=el('select');T.shops.forEach(x=>{const o=el('option',x.name);o.value=x.id;o.selected=x===shop;sel.append(o)});sel.onchange=()=>{T.cur=Number(sel.value);redraw()};add(sel,btn('+ নতুন দোকান',()=>{const n=prompt('দোকানের নাম');if(!n||!n.trim())return;const id=Date.now();T.shops.push({id,name:n.trim(),parties:[],stock:[]});T.cur=id;redraw()}));
+ const tot=shop.parties.map(bal),h=el('div','','khero');h.append(el('h2','📗 '+shop.name),el('div','মোট পাবো '+tk(tot.filter(v=>v>0).reduce((a,v)=>a+v,0))),el('div','মোট দেবো '+tk(tot.filter(v=>v<0).reduce((a,v)=>a+v,0))));add(h);
+ const tabs=el('div','','tabs');[['c','কাস্টমার'],['s','সাপ্লায়ার'],['k','স্টক'],['r','রিপোর্ট']].forEach(([k,n])=>tabs.append(btn(n,()=>{tv=k;draw()},tv===k?'on':'')));add(tabs);
+ const box=el('div','','job');add(box);
+ if(tv==='c'||tv==='s'){const n=field(box,'নাম'),ph=field(box,'মোবাইল (না দিলেও চলে)','tel');box.append(btn('যোগ করুন',()=>{if(!n.value.trim())return note('নাম দিন।');shop.parties.unshift({id:Date.now(),name:n.value.trim(),phone:ph.value.replace(/[^\d+]/g,''),type:tv,e:[]});redraw()},'go wide'));
+  shop.parties.filter(x=>x.type===tv).forEach(x=>{const b=btn('',()=>{tp=x.id;draw();scrollTo(0,0)},'frow kline');b.append(el('b',x.name),el('strong',due(bal(x)),bal(x)>0?'red':'green'));add(b)})}
+ else if(tv==='k'){const n=field(box,'পণ্যের নাম'),q=field(box,'পরিমাণ','number'),pr=field(box,'দাম','number');box.append(btn('পণ্য যোগ করুন',()=>{if(!n.value.trim())return note('পণ্যের নাম দিন।');shop.stock.unshift({n:n.value.trim(),q:Number(q.value)||0,p:Number(pr.value)||0});redraw()},'go wide'));
+  shop.stock.forEach(it=>{const d=el('div','','job'),move=sign=>()=>{const x=Number(prompt('কতটি?','1'));if(!(x>0))return;if(sign<0&&x>it.q)return note('স্টকে এত নেই।');it.q+=sign*x;redraw()};d.append(el('b',it.n),el('p','আছে '+it.q+' টি • দাম ৳'+it.p),btn('+ মাল এলো',move(1),'go'),btn('− বিক্রি',move(-1)));add(d)})}
+ else{const all=shop.parties.flatMap(x=>x.e.map(e=>({...e,who:x.name}))),since=ms=>{const l=all.filter(e=>e.t>=ms),f=k=>l.filter(e=>e.kind===k&&!e.cancelled&&!e.rev).reduce((a,e)=>a+e.a,0);return 'দিলাম '+tk(f('give'))+' • পেলাম '+tk(f('take'))},d=new Date();
+  box.append(el('b','আজ'),el('p',since(new Date(d.getFullYear(),d.getMonth(),d.getDate()).getTime())),el('b','এই মাস'),el('p',since(new Date(d.getFullYear(),d.getMonth(),1).getTime())),el('b','স্টকের মোট দাম'),el('p',tk(shop.stock.reduce((a,x)=>a+x.q*x.p,0))),btn('⬇️ রিপোর্ট ডাউনলোড (CSV)',()=>{const c=v=>'"'+String(v).replace(/^([=+\-@])/,"'$1").replace(/"/g,'""')+'"',csv='\ufeff'+[['নাম','তারিখ','ধরন','টাকা','বিবরণ'],...all.map(e=>[e.who,new Date(e.t).toLocaleString('en-GB'),e.kind==='give'?'দিলাম':'পেলাম',e.a,e.note])].map(r=>r.map(c).join(',')).join('\n'),l=el('a');l.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));l.download='tali-report.csv';l.click()},'go wide'))}}
+EXTRA['টালি খাতা']=tali;
+
+/* চ্যাট ছবি: সেভ / শেয়ার / ফরওয়ার্ড */
+document.addEventListener('click',ev=>{const img=ev.target.closest?.('.bub img');if(!img)return;const o=el('div','','pview'),i=el('img'),bar=el('div','','pbar'),list=el('div','','plist');i.src=img.src;
+ const file=async()=>new File([await(await fetch(img.src)).blob()],'mjh-photo.jpg',{type:'image/jpeg'});
+ bar.append(btn('⬇️ সেভ',()=>{const a=el('a');a.href=img.src;a.download='mjh-'+Date.now()+'.jpg';a.click()}),btn('📤 শেয়ার',async()=>{try{await navigator.share({files:[await file()]})}catch(e){if(e.name!=='AbortError')alert('এই ফোনে শেয়ার চলে না। সেভ করে পাঠান।')}}),
+ btn('↪️ ফরওয়ার্ড',()=>{list.replaceChildren(...Object.keys(s.users).filter(u=>u!==s.me&&!blocked(u)).map(u=>btn(nm(u),()=>{(s.msgs||(s.msgs=[])).push({f:s.me,t:u,x:'',img:img.src,time:Date.now()});o.remove();save(nm(u)+'-কে পাঠানো হয়েছে।')})))}),btn('✕',()=>o.remove()));o.append(i,bar,list);document.body.append(o)});
+
+/* গেম */
+const COL=['#e53935','#43a047','#fbc02d','#1e88e5'],NAME=['লাল','সবুজ','হলুদ','নীল'];
+function setup(title,start){const box=el('div','','job');box.append(el('b',title+': কয়জন?'));const n=el('select'),h=el('select');[2,3,4].forEach(x=>{if(title==='কেরাম'&&x===3)return;const o=el('option',x+' জন');o.value=x;n.append(o)});[['1','১ জন মানুষ, বাকি AI'],['2','২ জন মানুষ'],['4','সবাই মানুষ']].forEach(([v,t])=>{const o=el('option',t);o.value=v;h.append(o)});box.append(n,h,btn('খেলা শুরু ▶',()=>{start(Number(n.value),Number(h.value));draw()},'go wide'));return box}
+/* লুডু */
+const TR='1,6 2,6 3,6 4,6 5,6 6,5 6,4 6,3 6,2 6,1 6,0 7,0 8,0 8,1 8,2 8,3 8,4 8,5 9,6 10,6 11,6 12,6 13,6 14,6 14,7 14,8 13,8 12,8 11,8 10,8 9,8 8,9 8,10 8,11 8,12 8,13 8,14 7,14 6,14 6,13 6,12 6,11 6,10 6,9 5,8 4,8 3,8 2,8 1,8 0,8 0,7 0,6'.split(' ').map(x=>x.split(',').map(Number));
+const HOME=[i=>[i,7],i=>[7,i],i=>[14-i,7],i=>[7,14-i]],YARD=[[0,0],[9,0],[9,9],[0,9]];
+let L=null;
+function ludo(){if(L?.net)L=null;if(!L){mjhOnline('ludo',$('view'));add(setup('লুডু',newLudo));return}add(L.box);next()}
+const cell=(p,k,i)=>{const q=p.t[i];if(q<0){const[y0,y1]=YARD[p.c];return[y0+1.5+(i%2)*2,y1+1.5+(i>1)*2]}if(q===56)return[6.4+(p.c===2?1.2:p.c===0?0:.6)+(i%2)*.2,6.4+(p.c===3?1.2:p.c===1?0:.6)+(i>1)*.2];return q<51?TR[(p.c*13+q)%52]:HOME[p.c](q-50)};
+function paintL(){const x=L.cv.getContext('2d'),u=30,sq=(c,a,b,w=1,h=1)=>{x.fillStyle=c;x.fillRect(a*u,b*u,w*u,h*u);x.strokeStyle='#999';x.strokeRect(a*u,b*u,w*u,h*u)};sq('#fff',0,0,15,15);YARD.forEach(([a,b],c)=>{sq(COL[c],a,b,6,6);sq('#fff',a+1,b+1,4,4)});TR.forEach(([a,b],i)=>sq(i%13===0?COL[i/13]:i%13===8?'#ddd':'#fff',a,b));for(let c=0;c<4;c++)for(let i=1;i<6;i++)sq(COL[c],...HOME[c](i));sq('#777',6,6,3,3);
+ const seen={};L.pl.forEach((p,k)=>p.t.forEach((q,i)=>{let[a,b]=cell(p,k,i);const key=a+','+b,n=seen[key]=(seen[key]||0)+1;x.beginPath();x.arc(a*u+15+(n-1)*4,b*u+15-(n-1)*3,11,0,7);x.fillStyle=COL[p.c];x.fill();x.lineWidth=3;x.strokeStyle=k===L.turn&&L.die&&can(p,i)?'#000':'#fff';x.stroke();x.lineWidth=1}));
+ const p=L.pl[L.turn];L.info.textContent=NAME[p.c]+(p.ai?' (AI)':'')+': '+(L.die?'ডাইস '+L.die+' • ':'')+L.msg;L.dice.disabled=p.ai||!!L.die||!mineL()}
+const can=(p,i)=>{const q=p.t[i];return L.die&&(q<0?L.die===6:q+L.die<=56)};
+const lsync=()=>L?.net&&L.net.send({st:JSON.stringify({t:L.pl.map(p=>p.t),turn:L.turn,die:L.die,msg:L.msg,won:!!L.won})}),mineL=()=>!L.net||L.turn===L.net.seat;
+function roll(){if(!L||L.die||L.won||!mineL())return;L.die=1+Math.floor(Math.random()*6);const p=L.pl[L.turn],m=[0,1,2,3].filter(i=>can(p,i));L.msg=m.length?'গুটি বেছে নিন':'চাল নেই';paintL();lsync();const g=L;if(!m.length)setTimeout(()=>L===g&&pass(false),900);else if(p.ai||m.length===1)setTimeout(()=>L===g&&move(best(p,m)),700)}
+const hit=(p,q)=>{if(q<0||q>50)return[];const at=(p.c*13+q)%52;if(at%13===0||at%13===8)return[];const r=[];L.pl.forEach(o=>{if(o!==p)o.t.forEach((v,j)=>{if(v>=0&&v<51&&(o.c*13+v)%52===at)r.push([o,j])})});return r};
+const best=(p,m)=>m.map(i=>{const q=p.t[i],n=q<0?0:q+L.die;return[i,(hit(p,n).length?100:0)+(n===56?80:0)+(q<0?60:0)+(n>50&&q<=50?40:0)+n/10]}).sort((a,b)=>b[1]-a[1])[0][0];
+function move(i){const p=L.pl[L.turn];if(!can(p,i))return;const n=p.t[i]<0?0:p.t[i]+L.die;p.t[i]=n;const h=hit(p,n);h.forEach(([o,j])=>o.t[j]=-1);if(p.t.every(v=>v===56)){L.won=true;L.die=0;L.msg='জিতেছে! 🏆';paintL();return lsync()}pass(L.die===6||h.length>0||n===56)}
+function pass(again){L.die=0;if(!again)L.turn=(L.turn+1)%L.pl.length;L.msg='ডাইস চালুন';paintL();lsync();next()}
+function next(){const g=L;if(!g||g.busy||g.die||g.won||!g.pl[g.turn].ai)return;g.busy=true;setTimeout(()=>{g.busy=false;if(L===g&&tab==='লুডু')roll()},800)}
+function tap(e){const p=L.pl[L.turn];if(p.ai||!L.die||!mineL())return;const r=L.cv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*15,y=(e.clientY-r.top)/r.height*15;const m=[0,1,2,3].filter(i=>can(p,i)).map(i=>{const[a,b]=cell(p,L.turn,i);return[i,Math.hypot(a+.5-x,b+.5-y)]}).sort((a,b)=>a[1]-b[1])[0];if(m&&m[1]<1.3)move(m[0])}
+EXTRA['লুডু']=ludo;
+/* কেরাম */
+let C=null;const W=400,PK=[[24,24],[376,24],[376,376],[24,376]];
+function carrom(){if(C?.net)C=null;if(!C){mjhOnline('carrom',$('view'));add(setup('কেরাম',newCarrom));return}add(C.box);turnC()}
+const pt=e=>{const r=C.cv.getBoundingClientRect();return[(e.clientX-r.left)/r.width*W,(e.clientY-r.top)/r.height*W]};
+const side=()=>C.n===2?[0,2][C.turn]:C.turn,team=()=>side()%2,spot=(sd,p)=>[[p,330],[70,p],[p,70],[330,p]][sd];
+function place(){[C.st.x,C.st.y]=spot(side(),C.pos);C.st.vx=C.st.vy=0;C.st.out=false}
+function paintC(){const x=C.cv.getContext('2d'),dot=(a,b,r,c)=>{x.beginPath();x.arc(a,b,r,0,7);x.fillStyle=c;x.fill();x.strokeStyle='#5d4037';x.stroke()};x.fillStyle='#6d4c41';x.fillRect(0,0,W,W);x.fillStyle='#f3d9a4';x.fillRect(10,10,380,380);x.strokeStyle='#8d6e63';x.strokeRect(70,70,260,260);x.beginPath();x.arc(200,200,52,0,7);x.stroke();PK.forEach(([a,b])=>dot(a,b,18,'#222'));C.coins.forEach(c=>dot(c.x,c.y,c.r,['#fffdf5','#333','#d32f2f'][c.k]));if(!C.st.out)dot(C.st.x,C.st.y,C.st.r,'#29b6f6');
+ if(C.aim){x.beginPath();x.moveTo(C.st.x,C.st.y);x.lineTo(2*C.st.x-C.aim[0],2*C.st.y-C.aim[1]);x.strokeStyle='#d32f2f';x.stroke()}
+ C.info.textContent=(C.won!=null?(C.won?'কালো':'সাদা')+' জিতেছে! 🏆 ':(team()?'কালো':'সাদা')+'র পালা'+(C.ai[C.turn]?' (AI)':'')+' • ')+'সাদা '+C.pts[0]+' : কালো '+C.pts[1]}
+const mineC=()=>!C.net||C.turn===C.net.seat,snapC=()=>JSON.stringify({coins:C.coins,turn:C.turn,pts:C.pts,left:C.left,won:C.won??null});
+function loadC(j){const x=JSON.parse(j);Object.assign(C,x,{won:x.won??undefined,pos:200});C.sl.value=200;place();paintC()}
+function shoot(dx,dy,v,replay){if(C.net&&!replay)C.net.send({shot:JSON.stringify({dx,dy,v,pos:C.pos,n:Date.now()}),st:''});C.replay=replay;C.moving=true;C.st.vx=dx*v;C.st.vy=dy*v;C.got=[];C.foul=false;const g=C;let n=0;const step=()=>{if(C!==g)return;const all=[g.st,...g.coins].filter(c=>!c.out);let fast=false;
+  for(let k=0;k<4;k++){for(const c of all){if(c.out)continue;c.x+=(c.vx||0)/4;c.y+=(c.vy||0)/4;if(PK.some(([a,b])=>Math.hypot(c.x-a,c.y-b)<19)){c.out=true;c.vx=c.vy=0;if(c===g.st)g.foul=true;else g.got.push(c);continue}if(c.x<10+c.r||c.x>390-c.r){c.vx=-(c.vx||0)*.85;c.x=Math.max(10+c.r,Math.min(390-c.r,c.x))}if(c.y<10+c.r||c.y>390-c.r){c.vy=-(c.vy||0)*.85;c.y=Math.max(10+c.r,Math.min(390-c.r,c.y))}}
+   for(let i=0;i<all.length;i++)for(let j=i+1;j<all.length;j++){const a=all[i],b=all[j];if(a.out||b.out)continue;const x=b.x-a.x,y=b.y-a.y,d=Math.hypot(x,y),min=a.r+b.r;if(d>=min||!d)continue;const ux=x/d,uy=y/d,o=(min-d)/2;a.x-=ux*o;a.y-=uy*o;b.x+=ux*o;b.y+=uy*o;const rv=((b.vx||0)-(a.vx||0))*ux+((b.vy||0)-(a.vy||0))*uy;if(rv<0){const p=-1.92*rv/(1/a.m+1/b.m);a.vx=(a.vx||0)-p/a.m*ux;a.vy=(a.vy||0)-p/a.m*uy;b.vx=(b.vx||0)+p/b.m*ux;b.vy=(b.vy||0)+p/b.m*uy}}}
+  for(const c of all){c.vx=(c.vx||0)*.982;c.vy=(c.vy||0)*.982;if(Math.hypot(c.vx,c.vy)>.12)fast=true;else c.vx=c.vy=0}paintC();if(fast&&++n<900)requestAnimationFrame(step);else done()};requestAnimationFrame(step)}
+function done(){const t=team();let again=false;C.got.forEach(c=>{if(c.k===2){C.pts[t]+=3;again=true}else{C.pts[c.k]++;C.left[c.k]--;if(c.k===t)again=true}});C.coins=C.coins.filter(c=>!c.out);
+ if(C.foul){again=false;if(C.left[t]<9){C.left[t]++;C.pts[t]--;C.coins.push({x:200,y:200,r:10,m:1,k:t,vx:0,vy:0})}}
+ const w=C.left.indexOf(0);if(w>=0)C.won=w;else if(!again)C.turn=(C.turn+1)%C.n;C.moving=false;C.pos=200;C.sl.value=200;place();paintC();if(C.net){if(!C.replay)C.net.send({st:snapC()});else if(C.pending){const j=C.pending;C.pending=null;loadC(j)}}turnC()}
+function turnC(){const g=C;if(!g||g.moving||g.won!=null||!g.ai[g.turn]||g.wait)return;g.wait=true;setTimeout(()=>{g.wait=false;if(C!==g||tab!=='কেরাম')return;let best=null;const mine=g.coins.filter(c=>c.k===team()||c.k===2);
+  for(const c of mine)for(const[px,py]of PK){const d=Math.hypot(px-c.x,py-c.y),gx=c.x-(px-c.x)/d*24,gy=c.y-(py-c.y)/d*24;for(let p=90;p<=310;p+=20){const[sx,sy]=spot(side(),p),e=Math.hypot(gx-sx,gy-sy),cos=((gx-sx)*(px-c.x)+(gy-sy)*(py-c.y))/(e*d),score=cos*500-d-e/2;if(cos>.3&&(!best||score>best.score))best={score,p,dx:(gx-sx)/e,dy:(gy-sy)/e}}}
+  if(!best){const c=mine[0]||g.coins[0],[sx,sy]=spot(side(),200),e=Math.hypot(c.x-sx,c.y-sy);best={p:200,dx:(c.x-sx)/e,dy:(c.y-sy)/e}}
+  g.pos=best.p;place();const a=Math.atan2(best.dy,best.dx)+(Math.random()-.5)*.06;shoot(Math.cos(a),Math.sin(a),10+Math.random()*3)},900)}
+EXTRA['কেরাম']=carrom;
+function newLudo(n,h){const seats=n===2?[0,2]:[0,1,2,3].slice(0,n);L={pl:seats.map((c,i)=>({c,ai:i>=h,t:[-1,-1,-1,-1]})),turn:0,die:0,msg:'ডাইস চালুন',box:el('div'),cv:el('canvas'),info:el('b'),busy:false};L.cv.width=L.cv.height=450;L.cv.className='gcv';L.dice=btn('🎲',()=>{if(!L.pl[L.turn].ai)roll()},'go wide');L.cv.onclick=tap;L.box.append(L.info,L.cv,L.dice,btn('নতুন খেলা',()=>{L=null;draw()}));paintL();if(tab==='লুডু')next()}
+function newCarrom(n,h){const coins=[{x:200,y:200,r:10,m:1,k:2}];for(let i=0;i<6;i++){const a=i*Math.PI/3;coins.push({x:200+21*Math.cos(a),y:200+21*Math.sin(a),r:10,m:1,k:i%2})}for(let i=0;i<12;i++){const a=i*Math.PI/6;coins.push({x:200+41*Math.cos(a),y:200+41*Math.sin(a),r:10,m:1,k:Math.floor((i+1)/2)%2})}
+  C={coins,n,ai:[...Array(n)].map((_,i)=>i>=h),turn:0,pts:[0,0],left:[9,9],pos:200,aim:null,moving:false,box:el('div'),cv:el('canvas'),info:el('b'),sl:el('input')};C.st={r:14,m:2,vx:0,vy:0};C.cv.width=C.cv.height=W;C.cv.className='gcv';C.sl.type='range';C.sl.min=90;C.sl.max=310;C.sl.value=200;C.sl.oninput=()=>{if(!C.moving&&!C.ai[C.turn]&&mineC()){C.pos=Number(C.sl.value);place();paintC()}};
+  C.cv.onpointerdown=e=>{if(C.moving||C.ai[C.turn]||C.won!=null||!mineC())return;C.cv.setPointerCapture(e.pointerId);C.aim=pt(e)};C.cv.onpointermove=e=>{if(C.aim){C.aim=pt(e);paintC()}};C.cv.onpointerup=()=>{if(!C.aim)return;const dx=C.st.x-C.aim[0],dy=C.st.y-C.aim[1],d=Math.hypot(dx,dy);C.aim=null;if(d>12)shoot(dx/d,dy/d,Math.min(d,130)/130*17);else paintC()};
+  C.box.append(C.info,C.cv,el('small','স্লাইডারে স্ট্রাইকার বসান। বোর্ডে আঙুল পেছনে টেনে ছেড়ে দিন।'),C.sl,btn('নতুন খেলা',()=>{C=null;draw()}));place();paintC();turnC()}
+window.mjhGames={end(g){if(g==='ludo')L=null;else C=null},
+ start(g,net,body){if(g==='ludo'){L=null;newLudo(2,4);L.net=net;L.pl.forEach(p=>p.ai=false);body.append(L.box);L.box.lastChild.hidden=true;paintL()}else{C=null;newCarrom(2,4);C.net=net;body.append(C.box);C.box.lastChild.hidden=true;place();paintC()}},
+ apply(g,x){if(g==='ludo'){if(!L||!x.st)return;const d=JSON.parse(x.st);L.pl.forEach((p,i)=>p.t=d.t[i]);Object.assign(L,{turn:d.turn,die:d.die,msg:d.msg,won:d.won});paintL()}else{if(!C)return;if(x.st){if(C.moving)C.pending=x.st;else loadC(x.st)}else if(x.shot&&x.shot!==C.lastShot){C.lastShot=x.shot;const q=JSON.parse(x.shot);C.pos=q.pos;place();shoot(q.dx,q.dy,q.v,true)}}}};
+
+[['📗','টালি খাতা'],['🎲','লুডু'],['🎯','কেরাম']].forEach(x=>{MODS.push(x);ALL.push(x)});
+})();
+;(()=>{
+const D=()=>window.firebase&&firebase.firestore(),myUid=()=>{const u=window.firebase&&firebase.auth().currentUser;return u&&s.session&&s.users[s.me]?.uid===u.uid?u.uid:null};
+const say2=m=>{$('msg').textContent=m;scrollTo(0,0)},ruleErr=e=>say2(e.code==='permission-denied'?'নতুন Rules Publish করুন।':'সমস্যা: '+(e.code||e.message)),local=()=>{try{localStorage.setItem('mj',JSON.stringify(s))}catch(e){}};
+const overlay=cls=>{const o=el('div','',cls);document.body.append(o);return o};
+const small=(file,max,cb)=>{const u=URL.createObjectURL(file),m=new Image();m.onload=()=>{const c=el('canvas'),r=Math.min(1,max/m.width,max/m.height);c.width=m.width*r;c.height=m.height*r;c.getContext('2d').drawImage(m,0,0,c.width,c.height);URL.revokeObjectURL(u);cb(c.toDataURL('image/jpeg',.7))};m.src=u};
+const picker=(label,max,cb)=>{const l=el('label',label,'fpick'),f=el('input');f.type='file';f.accept='image/*';f.hidden=true;f.onchange=()=>f.files[0]&&small(f.files[0],max,cb);l.append(f);return l};
+
+/* পোস্ট লেখার স্থির জানালা */
+window.mjhCompose=()=>{let img='';const o=overlay('cmodal'),top=el('div','','ctop'),t=el('textarea'),l=el('input'),pv=el('img');t.placeholder='আপনার মনে কী আছে?';l.placeholder='YouTube লিংক (থাকলে)';pv.hidden=true;
+ top.append(btn('✕',()=>o.remove()),el('b',nm(s.me)),btn('পোস্ট করুন',()=>{const x=[t.value.trim(),l.value.trim()].filter(Boolean).join('\n');if(!x&&!img)return t.focus();(s.posts||(s.posts=[])).unshift({by:s.me,t:x,img,likes:0,c:[],time:Date.now()});o.remove();save('পোস্ট হয়েছে।')},'go'));
+ o.append(top,t,l,picker('🖼️ ছবি যোগ করুন',640,d=>{img=d;pv.src=d;pv.hidden=false}),pv);t.focus()};
+
+/* অডিও / ভিডিও কল */
+let call=null;
+const ICE={iceServers:[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']}]};
+const gathered=pc=>new Promise(r=>{if(pc.iceGatheringState==='complete')return r();const t=setTimeout(r,4000);pc.addEventListener('icegatheringstatechange',()=>{if(pc.iceGatheringState==='complete'){clearTimeout(t);r()}})});
+function endCall(tell=true){const c=call;if(!c)return;call=null;c.off?.();c.pc?.close();c.stream?.getTracks().forEach(t=>t.stop());clearTimeout(c.timer);c.o.remove();if(tell)c.ref?.update({status:'end'}).catch(()=>{})}
+function callUI(peer,video){const o=overlay('callbox'),name=el('h3',nm(peer)),st=el('p','সংযোগ হচ্ছে…'),rv=el('video'),lv=el('video'),bar=el('div','','pbar');rv.autoplay=lv.autoplay=rv.playsInline=lv.playsInline=lv.muted=true;lv.className='me';if(!video)lv.hidden=true;o.append(rv,lv,name,st,bar);return{o,st,rv,lv,bar}}
+async function media(c,video){c.stream=await navigator.mediaDevices.getUserMedia({audio:true,video});if(call!==c){c.stream.getTracks().forEach(t=>t.stop());throw{name:'Ended'}}c.lv.srcObject=c.stream;c.pc=new RTCPeerConnection(ICE);c.stream.getTracks().forEach(t=>c.pc.addTrack(t,c.stream));c.pc.ontrack=e=>{c.rv.srcObject=e.streams[0]};c.pc.onconnectionstatechange=()=>{const x=c.pc.connectionState;if(x==='connected')c.st.textContent='কথা চলছে';if(x==='failed')c.st.textContent='সংযোগ হয়নি। দুজনেই Wi-Fi দিয়ে চেষ্টা করুন।'}}
+function controls(c,video){const tog=(kind,on,off)=>{const b=btn(on,()=>{const t=c.stream?.getTracks().find(t=>t.kind===kind);if(t){t.enabled=!t.enabled;b.textContent=t.enabled?on:off}});return b};c.bar.replaceChildren(tog('audio','🎤','🔇'),...(video?[tog('video','📷','🚫')]:[]),btn('📵 শেষ',()=>endCall(),'red'))}
+const callFail=e=>{if(e.name==='Ended')return;say2(e.name==='NotAllowedError'?'মাইক/ক্যামেরার অনুমতি দিন।':e.code==='permission-denied'?'নতুন Rules Publish করুন।':'কল করা যায়নি: '+(e.code||e.message||e.name));endCall()};
+window.mjhCall=async(u,video)=>{if(call)return;if(!myUid())return say2('আগে লগইন করুন।');if(blocked(u))return say2('ব্লক করা আছে।');
+ const c=call={...callUI(u,video)};controls(c,video);try{await media(c,video);await c.pc.setLocalDescription(await c.pc.createOffer());await gathered(c.pc);if(call!==c)return;
+  const ref=D().collection('calls').doc();await ref.set({u:[s.me,u],from:s.me,to:u,video,offer:c.pc.localDescription.sdp,answer:'',status:'ring',time:Date.now()});c.ref=ref;if(call!==c)return ref.update({status:'end'});c.st.textContent='রিং হচ্ছে…';c.timer=setTimeout(()=>{if(call===c){endCall();say2('কেউ ধরেনি।')}},45000);
+  c.off=ref.onSnapshot(d=>{const x=d.data();if(!x||call!==c)return;if(x.status==='end'){endCall(false);say2('কল শেষ।')}else if(x.answer&&!c.pc.currentRemoteDescription){clearTimeout(c.timer);c.pc.setRemoteDescription({type:'answer',sdp:x.answer}).catch(callFail)}},callFail)}catch(e){callFail(e)}};
+function incoming(ref,x){if(call)return;const c=call={...callUI(x.from,x.video),ref};c.st.textContent=(x.video?'ভিডিও':'অডিও')+' কল আসছে…';navigator.vibrate?.([500,300,500]);
+ c.off=ref.onSnapshot(d=>{if(d.data()?.status==='end'&&call===c){endCall(false);say2('কল শেষ।')}},()=>{});c.timer=setTimeout(()=>call===c&&endCall(false),45000);
+ c.bar.append(btn('✅ ধরুন',async()=>{clearTimeout(c.timer);controls(c,x.video);c.st.textContent='সংযোগ হচ্ছে…';try{await media(c,x.video);await c.pc.setRemoteDescription({type:'offer',sdp:x.offer});await c.pc.setLocalDescription(await c.pc.createAnswer());await gathered(c.pc);if(call===c)await ref.update({answer:c.pc.localDescription.sdp,status:'on'})}catch(e){callFail(e)}},'go'),btn('📵 কাটুন',()=>endCall(),'red'))}
+
+/* অনলাইন লুডু / কেরাম */
+let rooms=[],asked=new Set();
+const gname=g=>g==='ludo'?'লুডু':'কেরাম';
+window.mjhInvite=async(game,u)=>{if(!myUid())return say2('আগে লগইন করুন।');try{const ref=D().collection('rooms').doc();await ref.set({u:[s.me,u],by:s.me,host:s.me,game,status:'ask',seq:0,st:'',shot:'',time:Date.now()});openRoom(ref.id,game,0,u)}catch(e){ruleErr(e)}};
+window.mjhOnline=(game,box)=>{const q=el('div','','job');q.append(el('b','🌐 অনলাইনে খেলুন: কাকে ডাকবেন?'));const list=el('div','','prow'),others=Object.keys(s.users).filter(u=>u!==s.me&&!blocked(u)).sort((a,b)=>(fr()[fk(b)]==='ok')-(fr()[fk(a)]==='ok'));
+ const search=el('input');search.placeholder='নাম বা ইউজারনেম';const fill=()=>{const k=search.value.toLowerCase();list.replaceChildren(...others.filter(u=>(u+nm(u)).toLowerCase().includes(k)).slice(0,12).map(u=>btn(nm(u),()=>mjhInvite(game,u))));if(!others.length)list.append(el('small','আর কোনো সদস্য নেই।'))};search.oninput=fill;fill();q.append(search,list);box.append(q)};
+function openRoom(id,game,seat,peer){const ref=D().collection('rooms').doc(id),G=window.mjhGames;G.close?.();const o=overlay('room'),top=el('div','','ctop'),st=el('p','বন্ধুর অপেক্ষায়…'),body=el('div');let first=true,off=null;
+ const net={seat,seq:0,send(data){net.seq++;ref.update({...data,seq:net.seq,by:s.me}).catch(ruleErr)}};
+ const close=()=>{off?.();G.end(game);o.remove();G.close=null};G.close=close;
+ top.append(btn('✕',()=>{ref.update({status:'end',by:s.me}).catch(()=>{});close()}),el('b',gname(game)+' • '+nm(peer)),el('span'));o.append(top,st,body);
+ off=ref.onSnapshot(d=>{const x=d.data();if(!x)return;if(x.status==='end'){st.textContent='খেলা শেষ হয়েছে। ✕ চাপুন।';G.end(game);body.replaceChildren();return}if(x.status!=='on')return;
+  if(first){first=false;st.textContent=seat===0?(game==='ludo'?'আপনি লাল':'আপনি সাদা'):(game==='ludo'?'আপনি হলুদ':'আপনি কালো');G.start(game,net,body)}
+  if(x.seq>net.seq){net.seq=x.seq;G.apply(game,x)}},e=>{st.textContent='নতুন Rules Publish করুন।'})}
+function invite(id,x){const o=overlay('invite'),box=el('div','','job');box.append(el('b','🎮 '+nm(x.host)+' আপনাকে '+gname(x.game)+' খেলতে ডাকছে'),btn('খেলব',()=>{o.remove();D().collection('rooms').doc(id).update({status:'on',by:s.me}).then(()=>openRoom(id,x.game,1,x.host),ruleErr)},'go wide'),btn('না',()=>{o.remove();D().collection('rooms').doc(id).update({status:'end',by:s.me}).catch(()=>{})},'wide'));o.append(box)}
+
+/* লাইভ শোনা: কল, গেম, পণ্য, সদস্য */
+let who='',offs=[];
+function listen(){const id=myUid();if(!id){if(who){offs.forEach(f=>f());offs=[];who='';endCall()}return}if(who===s.me)return;offs.forEach(f=>f());who=s.me;
+ offs=[D().collection('calls').where('to','==',who).onSnapshot(q=>q.docs.forEach(d=>{const x=d.data();if(x.status==='ring'&&Date.now()-x.time<60000&&!asked.has(d.id)){asked.add(d.id);incoming(D().collection('calls').doc(d.id),x)}}),()=>{}),
+ D().collection('rooms').where('u','array-contains',who).onSnapshot(q=>q.docs.forEach(d=>{const x=d.data();if(x.status==='ask'&&x.host!==who&&Date.now()-x.time<300000&&!asked.has(d.id)){asked.add(d.id);invite(d.id,x)}}),()=>{}),
+ D().collection('products').onSnapshot(q=>{const S=SH();q.docChanges().forEach(ch=>{const x=ch.doc.data(),i=S.items.findIndex(p=>String(p.id)===ch.doc.id);if(ch.type==='removed'){if(i>=0)S.items.splice(i,1);delete pub[ch.doc.id]}else{pub[ch.doc.id]=x.j;const p=JSON.parse(x.j);if(i>=0)S.items[i]=p;else S.items.unshift(p)}});local();quiet()},()=>{}),
+ D().collection('users').limit(500).onSnapshot(q=>q.docs.forEach(d=>{const x=d.data(),m=s.users[x.username];if(!m)return;m.cover=x.cover||'';m.mon=!!x.mon;m.monReq=!!x.monReq;m.badge=x.badge||'';m.since=x.since;m.prof={...m.prof,name:x.name,photo:x.photo||''}}),()=>{})]}
+const quiet=()=>{if(!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))draw()};
+const pub={};
+function syncProducts(){if(!myUid())return;const S=SH();if(!boss2()){if(s.users[s.me]?.type!=='agent')return;S.items.forEach(p=>{if(p.v!==s.me||p.demo)return;p.ok=true;const id=String(p.id),j=JSON.stringify(p);if(pub[id]!==j){pub[id]=j;D().collection('products').doc(id).set({j,by:myUid()}).catch(e=>{delete pub[id];ruleErr(e)})}});return}const live=new Set();S.items.forEach(p=>{if(!p.ok||p.demo)return;const id=String(p.id),j=JSON.stringify(p);live.add(id);if(pub[id]!==j){pub[id]=j;D().collection('products').doc(id).set({j},{merge:true}).catch(e=>{delete pub[id];ruleErr(e)})}});Object.keys(pub).forEach(id=>{if(!live.has(id)){delete pub[id];D().collection('products').doc(id).delete().catch(ruleErr)}})}
+const boss2=()=>{const u=firebase.auth().currentUser;return!!u&&u.emailVerified&&isOwn()};
+const userDoc=(uid,data)=>D().collection('users').doc(uid).update(data).catch(ruleErr);
+
+/* আনরিড সংখ্যা */
+function badges(v){s.read=s.read||{};s.readFrom=s.readFrom||Date.now();const [k,u]=wview.split(':');if(tab==='মেসেঞ্জার'&&k==='c'&&!document.hidden)s.read[u]=Date.now();
+ const n={};(s.msgs||[]).forEach(m=>{if(m.t===s.me&&m.f!==s.me&&m.time>(s.read[m.f]||s.readFrom))n[m.f]=(n[m.f]||0)+1});const people=Object.keys(n).length;local();
+ const put=(e,c)=>{if(c&&!e.querySelector('.ubadge'))e.append(el('span',String(c),'ubadge'))};
+ v.querySelectorAll('button').forEach(b=>{if(/MJH চ্যাট|MJH প্রোফাইল|মেসেঞ্জার/.test(b.textContent)&&!b.dataset.u)put(b,people)});
+ if(tab==='মেসেঞ্জার'&&!k)v.querySelectorAll('.frow').forEach(r=>{const x=r.dataset.u;if(x)put(r,n[x])});
+ document.title=(people?'('+people+') ':'')+'MJH zone'}
+
+/* অ্যাড */
+const adSlot=pos=>{const list=(s.adbox||[]).filter(a=>a.pos===pos||a.pos==='all');if(!list.length)return null;const a=list[Math.floor(Date.now()/30000)%list.length],d=el('a','','adslot');if(a.link){d.href=a.link;d.target='_blank';d.rel='noopener sponsored'}d.append(el('small','স্পন্সরড'));if(a.img){const i=el('img');i.src=a.img;i.alt=a.text||'বিজ্ঞাপন';d.append(i)}if(a.text)d.append(el('b',a.text));return d};
+EXTRA['অ্যাড বসান']=()=>{if(!isOwn())return;let img='';const t=inp('বিজ্ঞাপনের লেখা'),l=inp('লিংক (https://…)','url'),pos=el('select');[['all','উপরে ও নিচে'],['top','শুধু উপরে'],['bottom','শুধু নিচে']].forEach(([v,n])=>{const o=el('option',n);o.value=v;pos.append(o)});const pv=el('small');add(pos,picker('🖼️ ছবি দিন',600,d=>{img=d;pv.textContent='ছবি যোগ হয়েছে ✅'}),pv,btn('অ্যাড চালু করুন',()=>{const link=l.value.trim();if(link&&!/^https:\/\//.test(link))return say2('লিংক https:// দিয়ে শুরু হবে।');if(!img&&!t.value.trim())return say2('ছবি বা লেখা দিন।');const next=[...(s.adbox||[]),{t:Date.now(),text:t.value.trim(),link,img,pos:pos.value}];if(JSON.stringify(next).length>500000)return say2('অ্যাডের ছবি বেশি হয়ে গেছে। পুরোনো একটি মুছুন।');s.adbox=next;save('অ্যাড চালু হয়েছে।')},'go wide'));
+ (s.adbox||[]).forEach(a=>{const c=row(a.text||'ছবির অ্যাড',a.link);c.append(btn('মুছুন',()=>{s.adbox=s.adbox.filter(x=>x!==a);save()}))})};
+
+/* মনিটাইজেশন */
+const rule=()=>s.monrule||{posts:10,days:30,friends:5};
+EXTRA['মনিটাইজেশন']=()=>{const me=s.users[s.me]||{},R=rule(),have={posts:(s.posts||[]).filter(p=>p.by===s.me).length,days:Math.floor((Date.now()-(me.since||Date.now()))/864e5),friends:Object.entries(fr()).filter(([k,v])=>v==='ok'&&k.split('|').includes(s.me)).length};let ok=true;
+ [['posts','পোস্ট'],['days','অ্যাকাউন্টের বয়স (দিন)'],['friends','ফ্রেন্ড']].forEach(([k,n])=>{const good=have[k]>=R[k];ok=ok&&good;row((good?'✅ ':'⏳ ')+n,have[k]+' / '+R[k])});
+ if(me.mon)row('🎉 আপনার মনিটাইজেশন চালু আছে।');else if(me.monReq)row('আবেদন জমা আছে। Owner যাচাই করবেন।');else if(ok)add(btn('মনিটাইজেশনের আবেদন করুন',()=>userDoc(myUid(),{monReq:true}),'go wide'));else row('সব শর্ত পূরণ হলে আবেদন করা যাবে।')};
+EXTRA['মনিটাইজেশন দিন']=()=>{if(!isOwn())return;const R=rule(),f=[['posts','কমপক্ষে পোস্ট'],['days','কমপক্ষে দিন'],['friends','কমপক্ষে ফ্রেন্ড']].map(([k,n])=>{add(el('small',n));const i=inp(n,'number');i.value=R[k];return[k,i]});add(btn('শর্ত সংরক্ষণ',()=>{s.monrule=Object.fromEntries(f.map(([k,i])=>[k,Math.max(0,Number(i.value)||0)]));save('শর্ত সংরক্ষণ হয়েছে।')},'go wide'));
+ const q=inp('ইউজার খুঁজুন'),out=el('div');add(out);const fill=()=>{const k=q.value.toLowerCase();out.replaceChildren(...Object.keys(s.users).filter(u=>k?(u+nm(u)).toLowerCase().includes(k):s.users[u].monReq||s.users[u].mon).slice(0,30).map(u=>{const m=s.users[u],d=el('div','','job');d.append(el('b',nm(u)+' @'+u),el('p',m.mon?'চালু':m.monReq?'আবেদন করেছেন':'বন্ধ'),btn(m.mon?'বন্ধ করুন':'মনিটাইজেশন দিন',()=>{if(!m.uid)return;userDoc(m.uid,{mon:!m.mon,monReq:false})},'go'));return d}))};q.oninput=fill;fill()};
+const ownPage=EXTRA['ওনার'];EXTRA['ওনার']=()=>{ownPage();if(!isOwn())return;add(btn('➕ পণ্য যোগ করুন',()=>{go('পণ্য');wview='add';draw()},'go wide'),btn('📢 অ্যাড বসান',()=>go('অ্যাড বসান'),'go wide'),btn('🪙 মনিটাইজেশন দিন',()=>go('মনিটাইজেশন দিন'),'go wide'))};
+
+/* প্রোফাইল: কভার, সেভ করা পোস্ট */
+function profile(v){const [k,u]=wview.split(':');if(tab!=='মেসেঞ্জার'||k!=='u'||!s.users[u])return;const c=v.querySelector('.cover');if(!c)return;const m=s.users[u];if(m.cover){c.style.background='url("'+m.cover+'") center/cover';}
+ if(u!==s.me)return;const bar=el('div','','prow'),set=d=>{if(!myUid())return say2('আগে লগইন করুন।');userDoc(myUid(),{cover:d})};bar.append(picker('🖼️ কভার ছবি দিন',800,set));if(m.cover)bar.append(btn('কভার মুছুন',()=>confirm('কভার ছবি মুছবেন?')&&set('')));if(s.prof?.photo)bar.append(btn('প্রোফাইল ছবি মুছুন',()=>{if(!confirm('প্রোফাইল ছবি মুছবেন?'))return;s.prof={...s.prof,photo:''};s.users[s.me].prof.photo='';save('ছবি মুছে ফেলা হয়েছে।')}));v.append(bar);
+ const saved=(s.posts||[]).filter(p=>(s.saved||[]).includes(p.fid||p.time));if(saved.length)v.append(btn('🔖 সেভ করা পোস্ট ('+saved.length+')',()=>{const o=overlay('cmodal');o.append(btn('✕ বন্ধ',()=>o.remove()),...saved.map(p=>{const d=el('div','','post');d.append(el('b',nm(p.by)),el('p',p.t,'pre'));if(p.img){const i=el('img','','jbig');i.src=p.img;d.append(i)}return d}))},'wide'))}
+
+const b0=draw;draw=function(){b0();listen();const v=$('view');if(!s.session){v.querySelectorAll('.adslot').forEach(e=>e.remove());return}
+ badges(v);profile(v);syncProducts();v.querySelectorAll(':scope>.adslot').forEach(e=>e.remove());if(!wview.startsWith('c:')){const a=adSlot('top'),b=adSlot('bottom');if(a)v.prepend(a);if(b)v.append(b)}};
+})();
+;(()=>{
+const D=()=>firebase.firestore(),uid=()=>{const u=window.firebase&&firebase.auth().currentUser;return u&&s.session&&s.users[s.me]?.uid===u.uid?u.uid:null};
+const say=m=>{$('msg').textContent=m;scrollTo(0,0)},bad=e=>say(e.code==='permission-denied'?'অনুমতি নেই। Rules Publish করা আছে কিনা দেখুন।':'সমস্যা: '+(e.code||e.message));
+const boss=()=>{const u=window.firebase&&firebase.auth().currentUser;return!!u&&u.emailVerified&&isOwn()};
+const today=()=>Math.floor((Date.now()+216e5)/864e5),num=v=>{const n=Math.floor(Number(v));return n>0&&n<=1e7?n:0};
+let cfg={rate:100,bonus:5,math:1,mathMax:10},W=null,reqs=[],who='',offs=[];
+const quiet=()=>{if(!['INPUT','TEXTAREA','SELECT'].includes(document.activeElement?.tagName))draw()};
+function listen(){const id=uid();if(!id){if(who){offs.forEach(f=>f());offs=[];who='';W=null;reqs=[]}return}if(who===id)return;offs.forEach(f=>f());who=id;
+ const w=D().collection('wallets').doc(id),q=D().collection('requests');
+ offs=[D().collection('config').doc('token').onSnapshot(d=>{if(d.exists){cfg={...cfg,...d.data()};quiet()}},()=>{}),
+ w.onSnapshot(d=>{if(d.exists){W=d.data();quiet()}else w.set({bal:0,bonusDay:0,mathDay:0,mathN:0,last:''}).catch(()=>{})},()=>{}),
+ (boss()?q.where('status','==','wait'):q.where('uid','==',id)).onSnapshot(x=>{reqs=x.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>b.time-a.time);quiet()},()=>{}),
+ D().collection('users').limit(500).onSnapshot(x=>{x.docs.forEach(d=>{const v=d.data();if(v.handle)window.mjhH[v.username]=v.handle;const m=s.users[v.username];if(m){m.agentReq=!!v.agentReq;m.type=v.type||'customer'}});quiet()},()=>{})]}
+const need=()=>{if(!uid()||!W){say('আগে লগইন করুন। না হলে নতুন Rules Publish করুন।');return false}return true};
+const wref=id=>D().collection('wallets').doc(id||uid());
+const bal=()=>row('আপনার ব্যালেন্স: '+(W?W.bal:'…')+' MJH টোকেন','১ টাকা = '+cfg.rate+' টোকেন');
+let busy=false;const run=async(f,ok)=>{if(busy||!need())return;busy=true;try{await f();say(ok)}catch(e){bad(e)}finally{busy=false}};
+
+EXTRA['MJH টোকেন']=()=>{bal();const t=today();
+ add(btn(W?.bonusDay===t?'✅ আজকের বোনাস নিয়েছেন':'🎁 দৈনিক বোনাস নিন (+'+cfg.bonus+')',()=>{if(W?.bonusDay===today())return say('আজ নেওয়া হয়েছে।');run(()=>wref().update({bal:W.bal+cfg.bonus,bonusDay:today()}),'বোনাস যোগ হয়েছে।')},'go wide'),btn('🧮 ম্যাথ টাস্ক',()=>go('ম্যাথ টাস্ক'),'wide'),btn('🎟️ গিফট কোড',()=>go('গিফট কোড'),'wide'));
+ add(el('h3','পাঠান / গিফট করুন'));const to=inp('ইউজারনেম'),a=inp('কত টোকেন','number');add(btn('পাঠান 🎁',()=>{const n=mjhKey(to.value),x=num(a.value),m=s.users[n];if(!m||n===s.me)return say('সঠিক ইউজারনেম দিন।');if(!x||x>(W?.bal||0))return say('সঠিক পরিমাণ দিন।');if(!confirm(nm(n)+'-কে '+x+' টোকেন পাঠাবেন?'))return;
+  run(async()=>{const ref=D().collection('transfers').doc(),other=wref(m.uid);await D().runTransaction(async tx=>{const me=await tx.get(wref()),o=await tx.get(other);if(!o.exists)throw{message:'এই সদস্য এখনও টোকেন চালু করেননি। তাকে একবার অ্যাপ খুলতে বলুন।'};if(me.data().bal<x)throw{message:'ব্যালেন্স কম।'};tx.set(ref,{from:uid(),to:m.uid,amt:x,time:Date.now()});tx.update(wref(),{bal:me.data().bal-x,last:ref.id});tx.update(other,{bal:o.data().bal+x,last:ref.id})})},'পাঠানো হয়েছে।')},'go wide'));
+ add(el('h3','টোকেন → টাকা'));const c=inp('কত টোকেন','number'),pn=inp('bKash/Nagad নম্বর','tel');add(btn('টাকা তোলার আবেদন',()=>{const x=num(c.value),p=pn.value.trim();if(x<cfg.rate||x>(W?.bal||0))return say('কমপক্ষে '+cfg.rate+' টোকেন, আর ব্যালেন্সের মধ্যে দিন।');if(!/^01\d{9}$/.test(p))return say('সঠিক নম্বর দিন।');
+  run(()=>{const r=D().collection('requests').doc(),b=D().batch();b.set(r,{uid:uid(),u:s.me,type:'out',amt:x,taka:Math.floor(x/cfg.rate),info:p,status:'wait',time:Date.now()});b.update(wref(),{bal:W.bal-x,last:r.id});return b.commit()},'আবেদন জমা হয়েছে।')},'go wide'));
+ add(el('h3','টাকা → টোকেন'));const tk=inp('কত টাকা পাঠিয়েছেন','number'),tr=inp('Transaction ID');add(btn('টোকেন কেনার আবেদন',()=>{const x=num(tk.value),i=tr.value.trim();if(!x||i.length<6)return say('টাকা ও Transaction ID দিন।');run(()=>D().collection('requests').doc().set({uid:uid(),u:s.me,type:'in',amt:x*cfg.rate,taka:x,info:i,status:'wait',time:Date.now()}),'আবেদন জমা হয়েছে।')},'wide'));
+ reqs.filter(r=>r.uid===uid()).slice(0,10).forEach(r=>row((r.type==='out'?'তোলা ':'কেনা ')+r.amt+' টোকেন (৳'+r.taka+')',{wait:'⏳ অপেক্ষায়',ok:'✅ অনুমোদিত',no:'❌ বাতিল'}[r.status]))};
+EXTRA['ডিপোজিট']=EXTRA['MJH টোকেন'];
+let q=null;
+EXTRA['ম্যাথ টাস্ক']=()=>{bal();const n=W?.mathDay===today()?W.mathN:0;row('আজ হয়েছে: '+n+' / '+cfg.mathMax,'প্রতিটি সঠিক উত্তরে '+cfg.math+' টোকেন');if(n>=cfg.mathMax)return row('আজকের টাস্ক শেষ। কাল আবার আসুন।');
+ if(!q){const a=2+Math.floor(Math.random()*30),b=2+Math.floor(Math.random()*12),op=['+','−','×'][Math.floor(Math.random()*3)];q={t:a+' '+op+' '+b+' = ?',r:op==='+'?a+b:op==='−'?a-b:a*b}}
+ add(el('h2',q.t));const i=inp('উত্তর','number');add(btn('জমা দিন',()=>{if(i.value.trim()===''||Number(i.value)!==q.r)return say('ভুল উত্তর, আবার চেষ্টা করুন।');run(async()=>{const d=today(),k=W.mathDay===d?W.mathN:0;await wref().update({bal:W.bal+cfg.math,mathDay:d,mathN:k+1});q=null},'সঠিক! টোকেন যোগ হয়েছে।')},'go wide'))};
+EXTRA['গিফট কোড']=()=>{bal();const i=inp('গিফট কোড লিখুন');add(btn('টোকেন নিন',()=>{const c=i.value.trim().toUpperCase();if(!/^[A-Z0-9]{4,20}$/.test(c))return say('সঠিক কোড দিন।');run(()=>D().runTransaction(async tx=>{const ref=D().collection('codes').doc(c),g=await tx.get(ref),me=await tx.get(wref());if(!g.exists)throw{message:'এই কোড নেই।'};if(g.data().usedBy)throw{message:'কোডটি ব্যবহার হয়ে গেছে।'};tx.update(ref,{usedBy:uid()});tx.update(wref(),{bal:me.data().bal+g.data().amt,last:c})}),'টোকেন যোগ হয়েছে।')},'go wide'))};
+
+EXTRA['টোকেন কন্ট্রোল']=()=>{if(!boss())return row('ইমেইল ভেরিফাই করা Owner অ্যাকাউন্ট লাগবে।');
+ const f=[['rate','১ টাকায় কত টোকেন'],['bonus','দৈনিক বোনাস'],['math','প্রতি অঙ্কে টোকেন'],['mathMax','দিনে কয়টি অঙ্ক']].map(([k,n])=>{add(el('small',n));const i=inp(n,'number');i.value=cfg[k];return[k,i]});add(btn('সংরক্ষণ',()=>{const o=Object.fromEntries(f.map(([k,i])=>[k,num(i.value)]));if(!o.rate)return say('সঠিক সংখ্যা দিন।');D().collection('config').doc('token').set(o).then(()=>say('সংরক্ষণ হয়েছে।'),bad)},'go wide'));
+ add(el('h3','গিফট কোড বানান (একবার ব্যবহার)'));const ga=inp('কত টোকেন','number'),out=el('b');add(btn('কোড তৈরি',()=>{const x=num(ga.value);if(!x)return say('পরিমাণ দিন।');const c=[...crypto.getRandomValues(new Uint8Array(8))].map(v=>'ABCDEFGHJKLMNPQRSTUVWXYZ23456789'[v%32]).join('');D().collection('codes').doc(c).set({amt:x,usedBy:''}).then(()=>{out.textContent=c+' ('+x+' টোকেন)';navigator.clipboard?.writeText(c).catch(()=>{})},bad)},'go wide'),out);
+ add(el('h3','কমিশন / বোনাস দিন'));const u=inp('ইউজারনেম'),a=inp('কত টোকেন','number');add(btn('টোকেন দিন',()=>{const m=s.users[mjhKey(u.value)],x=num(a.value);if(!m||!x)return say('ইউজারনেম ও পরিমাণ দিন।');D().runTransaction(async tx=>{const r=wref(m.uid),d=await tx.get(r);if(d.exists)tx.update(r,{bal:d.data().bal+x});else tx.set(r,{bal:x,bonusDay:0,mathDay:0,mathN:0,last:''})}).then(()=>say('দেওয়া হয়েছে।'),bad)},'go wide'));
+ add(el('h3','আবেদন'));const list=reqs.filter(r=>r.status==='wait');if(!list.length)row('কোনো আবেদন নেই।');list.forEach(r=>{const c=row('@'+mjhAt(r.u)+' • '+(r.type==='out'?'টাকা তুলবেন ৳'+r.taka:'টাকা দিয়েছেন ৳'+r.taka)+' • '+r.amt+' টোকেন',r.info),done=ok=>{if(!confirm(ok?(r.type==='out'?'টাকা পাঠিয়ে দিয়েছেন?':'টাকা পেয়েছেন?'):'বাতিল করবেন?'))return;D().runTransaction(async tx=>{const ref=D().collection('requests').doc(r.id),cur=await tx.get(ref);if(cur.data().status!=='wait')return;const credit=(ok&&r.type==='in')||(!ok&&r.type==='out'),w=wref(r.uid),d=credit?await tx.get(w):null;if(credit)tx.update(w,{bal:d.data().bal+r.amt});tx.update(ref,{status:ok?'ok':'no'})}).then(()=>say('হয়েছে।'),bad)};c.append(btn('অনুমোদন',()=>done(true),'go'),btn('বাতিল',()=>done(false)))})};
+
+/* এজেন্ট */
+const agentOld=EXTRA['এজেন্ট'];EXTRA['এজেন্ট']=()=>{const m=s.users[s.me]||{};if(m.type==='agent'){row('✅ আপনি অনুমোদিত এজেন্ট','আপনার পণ্য যোগ করলে সবাই দেখতে পাবে।');add(btn('➕ পণ্য আপলোড',()=>{go('পণ্য');wview='add';draw()},'go wide'));return}
+ row('এজেন্ট হওয়ার আবেদন','Owner অনুমোদন দিলে পণ্য আপলোড করতে পারবেন।');if(m.agentReq)return row('⏳ আবেদন জমা আছে।');add(btn('আবেদন করুন',()=>{if(!need())return;D().collection('users').doc(uid()).update({agentReq:true}).then(()=>say('আবেদন জমা হয়েছে।'),bad)},'go wide'))};
+EXTRA['এজেন্ট আবেদন']=()=>{if(!boss())return row('ইমেইল ভেরিফাই করা Owner অ্যাকাউন্ট লাগবে।');const l=Object.keys(s.users).filter(u=>s.users[u].agentReq||s.users[u].type==='agent');if(!l.length)row('কোনো আবেদন নেই।');l.forEach(u=>{const m=s.users[u],a=m.type==='agent',c=row(nm(u)+' @'+mjhAt(u),a?'এজেন্ট':'আবেদন করেছেন'),set=t=>D().collection('users').doc(m.uid).update({type:t,agentReq:false}).then(()=>say('হয়েছে।'),bad);c.append(btn(a?'এজেন্ট বাতিল':'অনুমোদন',()=>set(a?'customer':'agent'),'go'));if(!a)c.append(btn('না',()=>set('customer')))})};
+
+/* লাইভ ভিডিও (YouTube লাইভ) */
+const vid=u=>((u||'').match(/(?:youtu\.be\/|v=|shorts\/|youtube\.com\/live\/)([\w-]{11})/)||[])[1];
+EXTRA['লাইভ ভিডিও']=()=>{const L=s.live||{};if(vid(L.url)){add(el('h3','🔴 এখন লাইভ: '+(L.title||'')));const f=el('iframe','','vid16');f.src='https://www.youtube.com/embed/'+vid(L.url)+'?autoplay=1&playsinline=1';f.allow='autoplay; encrypted-media; picture-in-picture';f.allowFullscreen=true;const a=el('a','▶ YouTube-এ দেখুন','join');a.href='https://youtu.be/'+vid(L.url);a.target='_blank';a.rel='noopener';add(f,a)}else row('এখন কোনো লাইভ নেই।');
+ add(el('h3','🗓️ লাইভ সিডিউল'));const sc=(s.sched||[]).filter(x=>x.at>Date.now()-36e5).sort((a,b)=>a.at-b.at);if(!sc.length)row('এখনো কোনো সিডিউল নেই।');sc.forEach(x=>{const c=row(x.title,new Date(x.at).toLocaleString('bn-BD'));if(isOwn())c.append(btn('মুছুন',()=>{s.sched=s.sched.filter(y=>y!==x);save()}))});
+ if(!isOwn())return;add(el('h3','Owner: লাইভ চালু'));row('ফোনে YouTube অ্যাপ বা স্টুডিও থেকে লাইভ শুরু করুন, তারপর লিংক এখানে দিন।');const t=inp('বিষয়'),l=inp('YouTube লাইভ লিংক','url');add(btn('🔴 সবাইকে লাইভ দেখান',()=>{if(!vid(l.value))return say('সঠিক YouTube লিংক দিন।');s.live={url:l.value.trim(),title:t.value.trim()};save('লাইভ চালু হয়েছে।')},'go wide'),btn('লাইভ বন্ধ',()=>{s.live={};save('বন্ধ হয়েছে।')},'wide'));
+ add(el('h3','নতুন সিডিউল'));const st=inp('কী শেখাবেন'),w=inp('সময়','datetime-local');add(btn('সিডিউল যোগ করুন',()=>{const at=new Date(w.value).getTime();if(!st.value.trim()||!(at>Date.now()))return say('বিষয় ও সামনের সময় দিন।');s.sched=[...sc,{title:st.value.trim(),at}];save('সিডিউল যোগ হয়েছে।')},'go wide'))};
+
+/* ইউজারনেম বদল */
+function nameBox(v){const m=s.users[s.me];if(!m)return;const box=el('div','','job'),i=el('input');box.append(el('b','ইউজারনেম: @'+mjhAt(s.me)),i,btn('ইউজারনেম বদলান',async()=>{if(!uid())return say('আগে লগইন করুন।');const n=i.value.trim().toLowerCase().replace(/^@/,'');if(!/^[a-z][a-z0-9_]{2,19}$/.test(n))return say('৩-২০ অক্ষর, ইংরেজি ছোট হাতের অক্ষর, সংখ্যা বা _ দিন।');if(n===mjhAt(s.me))return;
+  try{const ref=D().collection('usernames').doc(n),d=await ref.get();if(d.exists&&d.data().uid!==uid())return say('এই নাম অন্য কেউ নিয়েছে।');const b=D().batch();if(!d.exists)b.set(ref,{uid:uid()});b.update(D().collection('users').doc(uid()),{handle:n});await b.commit();window.mjhH[s.me]=n;say('ইউজারনেম বদলে গেছে: @'+n);draw()}catch(e){bad(e)}},'go'));i.placeholder='নতুন ইউজারনেম';v.append(box)}
+const ownPrev=EXTRA['ওনার'];EXTRA['ওনার']=()=>{ownPrev();if(isOwn())add(btn('🪙 টোকেন কন্ট্রোল',()=>go('টোকেন কন্ট্রোল'),'go wide'),btn('🧑‍💼 এজেন্ট আবেদন',()=>go('এজেন্ট আবেদন'),'go wide'),btn('🔴 লাইভ ও সিডিউল',()=>go('লাইভ ভিডিও'),'go wide'))};
+[['🧮','ম্যাথ টাস্ক'],['🎟️','গিফট কোড']].forEach(x=>{if(!ALL.some(a=>a[1]===x[1]))ALL.push(x)});
+const b0=draw;draw=function(){b0();listen();if(!s.session)return;if(tab==='প্রোফাইল')nameBox($('view'))};
+})();
 draw()})();
 </script>
 </body>
